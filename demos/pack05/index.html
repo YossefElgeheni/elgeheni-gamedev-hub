@@ -1,0 +1,838 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Ward B — PSX First-Person Horror Starter Kit (Live 3D Demo)</title>
+<style>
+  :root {
+    --bg: #070a10;
+    --panel: rgba(9, 13, 22, 0.88);
+    --border: rgba(148, 163, 184, 0.25);
+    --red: #ef4444;
+    --amber: #f59e0b;
+    --sky: #38bdf8;
+    --green: #22c55e;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+  }
+  * { box-sizing: border-box; user-select: none; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    background: var(--bg); color: var(--text);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    overflow: hidden;
+  }
+  #stage {
+    position: relative; width: 100vw; height: 100vh;
+    background: #000; overflow: hidden;
+  }
+  canvas#view {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    image-rendering: pixelated; image-rendering: crisp-edges;
+    cursor: crosshair; display: block;
+  }
+  #crtOverlay {
+    position: absolute; inset: 0; pointer-events: none;
+    background:
+      repeating-linear-gradient(0deg, rgba(0,0,0,0.22) 0px, rgba(0,0,0,0.22) 1px, transparent 1px, transparent 3px),
+      radial-gradient(circle at center, transparent 48%, rgba(0,0,0,0.72) 100%);
+    opacity: 1; transition: opacity 0.15s;
+  }
+  #crtOverlay.off { opacity: 0.28; background: radial-gradient(circle at center, transparent 58%, rgba(0,0,0,0.5) 100%); }
+  #trackingBar {
+    position: absolute; left: 0; right: 0; height: 18px; top: -20px;
+    background: linear-gradient(180deg, transparent, rgba(255,255,255,0.08), transparent);
+    pointer-events: none; mix-blend-mode: screen;
+  }
+  .topbar {
+    position: absolute; top: 10px; left: 12px; right: 12px;
+    display: flex; align-items: center; justify-content: space-between;
+    pointer-events: none; gap: 8px; flex-wrap: wrap;
+  }
+  .rec {
+    background: rgba(0,0,0,0.55); border: 1px solid rgba(239,68,68,0.45);
+    padding: 5px 10px; border-radius: 4px; font-size: 12px; letter-spacing: 0.08em;
+    color: #fca5a5; display: flex; align-items: center; gap: 7px;
+  }
+  .rec .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--red); animation: blink 1s steps(2) infinite; }
+  @keyframes blink { 0%,49% { opacity: 1; } 50%,100% { opacity: 0.15; } }
+  .controls-strip {
+    display: flex; gap: 6px; pointer-events: auto; flex-wrap: wrap;
+  }
+  .btn {
+    background: var(--panel); color: var(--text); border: 1px solid var(--border);
+    padding: 5px 9px; border-radius: 4px; font: inherit; font-size: 11px;
+    cursor: pointer; transition: 0.12s; letter-spacing: 0.04em;
+  }
+  .btn:hover { border-color: var(--sky); color: #e0f2fe; }
+  .btn.active { border-color: var(--red); color: #fecaca; background: rgba(127,29,29,0.55); }
+  .btn.cta { border-color: rgba(56,189,248,0.65); color: #e0f2fe; background: rgba(14,116,144,0.4); text-decoration: none; }
+  #reticle {
+    position: absolute; left: 50%; top: 50%; width: 6px; height: 6px;
+    transform: translate(-50%,-50%); background: rgba(248,250,252,0.75);
+    border: 1px solid rgba(0,0,0,0.8); pointer-events: none;
+  }
+  #reticle.hot { background: var(--red); width: 8px; height: 8px; }
+  #prompt {
+    position: absolute; left: 50%; top: 56%; transform: translateX(-50%);
+    font-size: 14px; font-weight: 700; text-shadow: 0 2px 4px #000, 0 0 8px #000;
+    background: rgba(0,0,0,0.55); padding: 4px 12px; border-radius: 4px;
+    border: 1px solid rgba(255,255,255,0.2); pointer-events: none; display: none;
+    white-space: nowrap;
+  }
+  #toast {
+    position: absolute; left: 50%; top: 54px; transform: translateX(-50%);
+    color: var(--sky); font-size: 13px; font-weight: 700;
+    background: rgba(9,13,22,0.85); border: 1px solid rgba(56,189,248,0.4);
+    padding: 5px 14px; border-radius: 4px; display: none; pointer-events: none;
+  }
+  #subtitle {
+    position: absolute; left: 50%; bottom: 68px; transform: translateX(-50%);
+    color: #fef3c7; font-size: 14px; text-align: center; max-width: 82%;
+    text-shadow: 0 2px 4px #000, 0 0 10px #000;
+    background: rgba(0,0,0,0.65); padding: 6px 14px; border-radius: 4px;
+    display: none; pointer-events: none;
+  }
+  .hud-bottom {
+    position: absolute; left: 12px; right: 12px; bottom: 10px;
+    display: flex; align-items: flex-end; justify-content: space-between;
+    pointer-events: none; gap: 12px;
+  }
+  .meters {
+    background: var(--panel); border: 1px solid var(--border);
+    padding: 8px 10px; border-radius: 5px; width: 220px;
+  }
+  .meter-row { margin-bottom: 5px; }
+  .meter-row:last-child { margin-bottom: 0; }
+  .meter-lbl { display: flex; justify-content: space-between; font-size: 10px; color: var(--muted); margin-bottom: 2px; }
+  .bar { height: 7px; background: #1e293b; border-radius: 2px; overflow: hidden; }
+  .bar > i { display: block; height: 100%; width: 100%; transition: width 0.08s; }
+  #batFill { background: linear-gradient(90deg, #ef4444, #f59e0b); }
+  #stamFill { background: linear-gradient(90deg, #0284c7, #38bdf8); }
+  .obj-box {
+    background: var(--panel); border: 1px solid var(--border);
+    padding: 6px 11px; border-radius: 5px; font-size: 11px; color: #e2e8f0;
+    text-align: right; max-width: 340px;
+  }
+  .obj-box b { color: var(--amber); }
+  .modal {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    background: rgba(3,5,10,0.78); z-index: 20; padding: 16px;
+  }
+  .card {
+    background: #0b101b; border: 1px solid rgba(239,68,68,0.55);
+    max-width: 460px; width: 100%; padding: 20px 22px; border-radius: 8px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.8);
+  }
+  .card h2 { margin: 0 0 8px; font-size: 18px; letter-spacing: 0.06em; color: #f8fafc; }
+  .card .eyebrow { color: var(--red); font-size: 11px; letter-spacing: 0.14em; margin-bottom: 4px; }
+  .card p { font-size: 12.5px; line-height: 1.55; color: #cbd5e1; margin: 8px 0 14px; white-space: pre-line; }
+  .card .grid-keys { font-size: 11px; color: #94a3b8; border-top: 1px solid #1e293b; padding-top: 10px; margin-bottom: 14px; line-height: 1.6; }
+  .card .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  .primary {
+    background: #dc2626; color: #fff; border: 0; padding: 9px 18px;
+    font: inherit; font-size: 12px; font-weight: 700; border-radius: 5px; cursor: pointer;
+    letter-spacing: 0.06em;
+  }
+  .primary:hover { background: #ef4444; }
+  .secondary {
+    background: #1e293b; color: #e2e8f0; border: 1px solid #334155; padding: 9px 14px;
+    font: inherit; font-size: 12px; border-radius: 5px; cursor: pointer; text-decoration: none;
+  }
+  .hidden { display: none !important; }
+  #damageFlash { position: absolute; inset: 0; background: rgba(239,68,68,0.28); opacity: 0; pointer-events: none; transition: opacity 0.12s; }
+  #minimap { position: absolute; right: 12px; top: 46px; border: 1px solid var(--border); background: rgba(0,0,0,0.6); border-radius: 4px; pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="view" width="320" height="180"></canvas>
+  <div id="crtOverlay"></div>
+  <div id="trackingBar"></div>
+  <div id="damageFlash"></div>
+  <canvas id="minimap" width="90" height="90"></canvas>
+
+  <div class="topbar">
+    <div class="rec"><span class="dot"></span><span id="recClock">REC 00:04:19</span></div>
+    <div class="controls-strip">
+      <button id="btnDither" class="btn active" title="Toggle Bayer 4x4 PSX Dither">PSX Dither</button>
+      <button id="btnCrt" class="btn active" title="Toggle CRT/VHS FX">CRT/VHS</button>
+      <button id="btnLight" class="btn active" title="Toggle Flashlight [F]">Light [F]</button>
+      <button id="btnAudio" class="btn active" title="Mute/Unmute Audio">Sound</button>
+      <button id="btnHelp" class="btn">Controls</button>
+      <a class="btn cta" href="https://elgeheni.itch.io/psx-horror-starter-kit-godot4" target="_blank" rel="noopener">Godot 4 Kit ↗</a>
+    </div>
+  </div>
+
+  <div id="reticle"></div>
+  <div id="prompt">[E] Interact</div>
+  <div id="toast"></div>
+  <div id="subtitle"></div>
+
+  <div class="hud-bottom">
+    <div class="meters">
+      <div class="meter-row">
+        <div class="meter-lbl"><span>FLASHLIGHT [F]</span><span id="batPct">82%</span></div>
+        <div class="bar"><i id="batFill" style="width:82%"></i></div>
+      </div>
+      <div class="meter-row">
+        <div class="meter-lbl"><span>STAMINA [SHIFT]</span><span id="stamPct">100%</span></div>
+        <div class="bar"><i id="stamFill" style="width:100%"></i></div>
+      </div>
+      <div class="meter-row" style="font-size:10px;color:#e2e8f0;margin-top:4px;">
+        <span id="keyInv">KEYS: NONE</span>
+      </div>
+    </div>
+    <div class="obj-box" id="objective"><b>GOAL:</b> Read log & find the <b>Basement Key</b> to unlock the north steel door.</div>
+  </div>
+
+  <!-- START OVERLAY -->
+  <div id="startModal" class="modal">
+    <div class="card">
+      <div class="eyebrow">● LIVE 3D BROWSER PREVIEW • GODOT 4.3+ KIT</div>
+      <h2>WARD B: BASEMENT CLINIC</h2>
+      <p>Playable raycasted PSX mini-demo mirroring the exact systems inside the downloadable Godot 4 Starter Kit: flashlight battery drain, lore notes, scare light flicker, key pickup, and locked steel exit door.</p>
+      <div class="grid-keys">
+        <b>WASD / Arrows</b> Move &nbsp;•&nbsp; <b>Shift</b> Sprint &nbsp;•&nbsp; <b>Mouse / Drag / Q,E</b> Look<br/>
+        <b>F</b> Flashlight &nbsp;•&nbsp; <b>E</b> Interact &nbsp;•&nbsp; <b>R</b> Restart
+      </div>
+      <div class="actions">
+        <button id="btnStart" class="primary">PLAY 3D DEMO</button>
+        <a class="secondary" href="https://elgeheni.itch.io/psx-horror-starter-kit-godot4" target="_blank" rel="noopener">Get Full Godot 4 Project</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- NOTE MODAL -->
+  <div id="noteModal" class="modal hidden">
+    <div class="card" style="border-color: rgba(245,158,11,0.65);">
+      <div class="eyebrow" style="color:#fbbf24;">CLINIC DOCUMENT • WARD B</div>
+      <h2>SHIFT LOG — 02:14 AM</h2>
+      <p>The north steel exit door locked automatically after the ballast surge.
+
+I hid the <b>Basement Key</b> in the back alcove behind the tiled storage divider. Grab the spare green <b>Battery Cell</b> on the east wall before walking down the dark hall.</p>
+      <div class="actions">
+        <button id="btnCloseNote" class="primary">CLOSE [E]</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTROLS MODAL -->
+  <div id="helpModal" class="modal hidden">
+    <div class="card">
+      <div class="eyebrow">CONTROLS</div>
+      <h2>DEMO SHORTCUTS</h2>
+      <div class="grid-keys" style="border-top:0;padding-top:0;">
+        <b>W A S D / Arrows</b> — Walk<br/>
+        <b>Shift</b> — Sprint (consumes stamina)<br/>
+        <b>Click canvas</b> — Lock mouse look (or drag / use Q &amp; E)<br/>
+        <b>F</b> — Toggle flashlight (watch battery flicker below 22%)<br/>
+        <b>E</b> — Interact with Notes, Batteries, Keys &amp; Exit Door<br/>
+        <b>R</b> — Reset level
+      </div>
+      <div class="actions">
+        <button id="btnCloseHelp" class="primary">RESUME</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ESCAPE MODAL -->
+  <div id="winModal" class="modal hidden">
+    <div class="card" style="border-color: rgba(34,197,94,0.75);">
+      <div class="eyebrow" style="color:#4ade80;">● SIGNAL RESTORED</div>
+      <h2>ESCAPED WARD B</h2>
+      <p>You unlocked the steel exit door and survived the demo loop!
+
+Want this entire system as clean, typed <b>Godot 4.3+ GDScript</b> with 8 scenes, 3 shaders, 12 PSX normal-mapped textures &amp; 10 horror OGG SFX?</p>
+      <div class="actions">
+        <a class="primary" style="text-decoration:none;" href="https://elgeheni.itch.io/psx-horror-starter-kit-godot4" target="_blank" rel="noopener">Get Godot 4 Kit ($2.49 Winter Sale)</a>
+        <button id="btnRestartWin" class="secondary">REPLAY</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const canvas = document.getElementById('view');
+  const ctx = canvas.getContext('2d', { alpha: false });
+  const W = 320, H = 180;
+  const frameBuf = ctx.createImageData(W, H);
+  const data = frameBuf.data;
+
+  const mini = document.getElementById('minimap');
+  const mctx = mini.getContext('2d');
+
+  // Bayer 4x4 matrix
+  const BAYER = [
+     0,  8,  2, 10,
+    12,  4, 14,  6,
+     3, 11,  1,  9,
+    15,  7, 13,  5
+  ];
+
+  // World Map (10x10): 0 empty, 1 concrete, 2 clinic tile, 3 steel exit door, 4 wood divider
+  const MAP_W = 10, MAP_H = 10;
+  const MAP = [
+    1,1,1,1,3,1,1,1,1,1,
+    1,0,0,0,0,0,0,0,2,1,
+    1,0,0,0,0,0,0,0,2,1,
+    1,0,2,2,2,0,0,0,2,1,
+    1,0,0,0,0,0,0,0,2,1,
+    1,0,0,0,0,0,4,4,2,1,
+    1,0,0,0,0,0,0,0,2,1,
+    1,0,0,0,0,0,0,0,2,1,
+    1,0,0,0,0,0,0,0,1,1,
+    1,1,1,1,1,1,1,1,1,1
+  ];
+
+  // Procedural 64x64 PSX textures
+  const TS = 64;
+  function hash(x, y, s) {
+    let n = Math.sin(x * 127.1 + y * 311.7 + s * 74.7) * 43758.5453;
+    return n - Math.floor(n);
+  }
+  function makeTex(fn) {
+    const arr = new Uint8ClampedArray(TS * TS * 3);
+    for (let y = 0; y < TS; y++) {
+      for (let x = 0; x < TS; x++) {
+        const [r, g, b] = fn(x, y);
+        const i = (y * TS + x) * 3;
+        arr[i] = Math.max(0, Math.min(255, r));
+        arr[i+1] = Math.max(0, Math.min(255, g));
+        arr[i+2] = Math.max(0, Math.min(255, b));
+      }
+    }
+    return arr;
+  }
+
+  const TEX = {
+    1: makeTex((x, y) => { // Grime Concrete Wall
+      const n = (hash(x, y, 1) - 0.5) * 24 + (hash(x>>2, y>>2, 9) - 0.5) * 22;
+      const seam = (x % 32 === 0 || y === 60) ? -22 : 0;
+      const grime = Math.max(0, (y - 36) / 28) * 36;
+      const drip = (hash(x>>1, 0, 5) > 0.72 && y < 28) ? -18 : 0;
+      const v = 92 + n + seam - grime + drip;
+      return [v, v + 3, v + 1];
+    }),
+    2: makeTex((x, y) => { // Clinic Tiles + Red Grime
+      const grout = (x % 16 === 0 || y % 16 === 0) ? -34 : 0;
+      const n = (hash(x, y, 2) - 0.5) * 16;
+      const base = (y > 42 ? 78 : 112) + grout + n;
+      const blood = (hash(x>>2, y>>2, 42) > 0.87 && y > 28) ? 55 : 0;
+      return [base + blood, base + 8 - blood*0.6, base + 4 - blood*0.6];
+    }),
+    3: makeTex((x, y) => { // Locked Rusted Steel Exit Door
+      const frame = (x < 6 || x > 57 || y < 5) ? -30 : 0;
+      const rib = (x > 10 && x < 54 && y % 8 === 0) ? -18 : 0;
+      const rust = hash(x>>2, y>>2, 13) > 0.58 ? 1 : 0;
+      const n = (hash(x, y, 3) - 0.5) * 18;
+      // Red EXIT sign bar near top
+      if (x >= 18 && x <= 45 && y >= 10 && y <= 19) {
+        const txt = (y >= 13 && y <= 16 && x >= 22 && x <= 41 && ((x-22)%5 !== 4));
+        return txt ? [255, 220, 210] : [175, 22, 22];
+      }
+      // Hazard stripe bottom
+      if (y > 50 && ((x + y) >> 3) % 2 === 0) return [150, 118, 22];
+      if (rust) return [116 + n + frame, 62 + n*0.6 + frame, 38 + n*0.4 + frame];
+      return [76 + n + frame + rib, 82 + n + frame + rib, 88 + n + frame + rib];
+    }),
+    4: makeTex((x, y) => { // Aged Wood / Storage Divider
+      const plank = (x % 16 === 0) ? -28 : 0;
+      const grain = Math.sin((y + hash(x>>3, y>>1, 7) * 8) * 0.45) * 12;
+      const n = (hash(x, y, 4) - 0.5) * 14;
+      return [98 + plank + grain + n, 68 + plank + grain*0.7 + n, 44 + plank + grain*0.4 + n];
+    })
+  };
+
+  // WebAudio Synthesizer (zero external files)
+  let actx = null;
+  let audioEnabled = true;
+  let droneGain = null;
+  function initAudio() {
+    if (actx) { if (actx.state === 'suspended') actx.resume(); return; }
+    try {
+      actx = new (window.AudioContext || window.webkitAudioContext)();
+      // Ambient fluorescent/sub corridor drone
+      const osc = actx.createOscillator();
+      osc.type = 'sawtooth';
+      osc.frequency.value = 54;
+      const filt = actx.createBiquadFilter();
+      filt.type = 'lowpass';
+      filt.frequency.value = 115;
+      droneGain = actx.createGain();
+      droneGain.gain.value = audioEnabled ? 0.045 : 0;
+      osc.connect(filt).connect(droneGain).connect(actx.destination);
+      osc.start();
+    } catch (_) {}
+  }
+  function sfxClick(freq = 1200, dur = 0.04, vol = 0.14) {
+    if (!audioEnabled || !actx) return;
+    const t = actx.currentTime;
+    const o = actx.createOscillator();
+    const g = actx.createGain();
+    o.type = 'square'; o.frequency.setValueAtTime(freq, t);
+    o.frequency.exponentialRampToValueAtTime(freq * 0.25, t + dur);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g).connect(actx.destination); o.start(t); o.stop(t + dur);
+  }
+  function sfxStep() {
+    if (!audioEnabled || !actx) return;
+    const t = actx.currentTime;
+    const o = actx.createOscillator();
+    const g = actx.createGain();
+    o.type = 'triangle';
+    o.frequency.setValueAtTime(95 + Math.random() * 25, t);
+    o.frequency.exponentialRampToValueAtTime(38, t + 0.07);
+    g.gain.setValueAtTime(0.08, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.075);
+    o.connect(g).connect(actx.destination); o.start(t); o.stop(t + 0.08);
+  }
+  function sfxChime() {
+    if (!audioEnabled || !actx) return;
+    const t = actx.currentTime;
+    [660, 880, 1320].forEach((f, idx) => {
+      const o = actx.createOscillator();
+      const g = actx.createGain();
+      o.type = 'sine'; o.frequency.setValueAtTime(f, t + idx * 0.06);
+      g.gain.setValueAtTime(0.12, t + idx * 0.06);
+      g.gain.exponentialRampToValueAtTime(0.001, t + idx * 0.06 + 0.26);
+      o.connect(g).connect(actx.destination); o.start(t + idx * 0.06); o.stop(t + idx * 0.06 + 0.28);
+    });
+  }
+  function sfxSting() {
+    if (!audioEnabled || !actx) return;
+    const t = actx.currentTime;
+    [72, 108, 311].forEach((f) => {
+      const o = actx.createOscillator();
+      const g = actx.createGain();
+      o.type = 'sawtooth'; o.frequency.setValueAtTime(f, t);
+      o.frequency.exponentialRampToValueAtTime(f * 0.72, t + 1.1);
+      g.gain.setValueAtTime(0.09, t); g.gain.exponentialRampToValueAtTime(0.001, t + 1.15);
+      o.connect(g).connect(actx.destination); o.start(t); o.stop(t + 1.2);
+    });
+  }
+
+  // Game State
+  let started = false, pausedModal = false, escaped = false;
+  let ditherOn = true, crtOn = true;
+  let player, props, scareDone, flickerTime, shakeTime, recSec, stepTimer;
+  let toastTimer = 0, subTimer = 0;
+
+  function resetGame() {
+    player = { x: 4.5, y: 8.1, a: -Math.PI / 2, stamina: 100, battery: 82, lightOn: true, hasKey: false, bob: 0 };
+    props = [
+      { id: 'note', x: 1.55, y: 6.4, kind: 'note', label: '[E] Read Shift Log', taken: false, color: [232,220,184] },
+      { id: 'battery', x: 7.45, y: 6.6, kind: 'battery', label: '[E] Take Battery (+45%)', taken: false, color: [38,205,108] },
+      { id: 'key', x: 3.1, y: 1.9, kind: 'key', label: '[E] Take Basement Key', taken: false, color: [245,198,62] },
+    ];
+    scareDone = false; flickerTime = 0; shakeTime = 0; recSec = 259; stepTimer = 0;
+    escaped = false; pausedModal = false;
+    document.getElementById('winModal').classList.add('hidden');
+    document.getElementById('noteModal').classList.add('hidden');
+    document.getElementById('helpModal').classList.add('hidden');
+    updateHUD();
+  }
+  resetGame();
+
+  // Input
+  const keys = {};
+  window.addEventListener('keydown', (e) => {
+    keys[e.code] = true;
+    if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code)) e.preventDefault();
+    if (!started) return;
+    if (e.code === 'KeyF' && !pausedModal) {
+      if (!player.lightOn && player.battery <= 0.1) { sfxClick(320, 0.05, 0.1); showToast('Battery dead! Grab the green cell.'); }
+      else { player.lightOn = !player.lightOn; sfxClick(player.lightOn ? 1400 : 880, 0.04, 0.12); updateHUD(); }
+    }
+    if (e.code === 'KeyE') {
+      if (!document.getElementById('noteModal').classList.contains('hidden')) {
+        closeNote(); return;
+      }
+      if (!pausedModal) tryInteract();
+    }
+    if (e.code === 'KeyR' && !pausedModal) { resetGame(); showToast('Demo restarted.'); }
+    if (e.code === 'Escape') {
+      if (!document.getElementById('noteModal').classList.contains('hidden')) closeNote();
+      else if (!document.getElementById('helpModal').classList.contains('hidden')) closeHelp();
+    }
+  });
+  window.addEventListener('keyup', (e) => { keys[e.code] = false; });
+
+  // Pointer lock + drag fallback
+  let dragging = false, lastMX = 0;
+  canvas.addEventListener('click', () => {
+    if (!started || pausedModal || escaped) return;
+    initAudio();
+    if (canvas.requestPointerLock) { try { canvas.requestPointerLock(); } catch (_) {} }
+  });
+  canvas.addEventListener('mousedown', (e) => { dragging = true; lastMX = e.clientX; });
+  window.addEventListener('mouseup', () => { dragging = false; });
+  window.addEventListener('mousemove', (e) => {
+    if (!started || pausedModal || escaped) return;
+    if (document.pointerLockElement === canvas) {
+      player.a += e.movementX * 0.0028;
+    } else if (dragging) {
+      player.a += (e.clientX - lastMX) * 0.0055;
+      lastMX = e.clientX;
+    }
+  });
+
+  // UI Helpers
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg; el.style.display = 'block'; toastTimer = 2.6;
+  }
+  function showSub(msg) {
+    const el = document.getElementById('subtitle');
+    el.textContent = msg; el.style.display = 'block'; subTimer = 3.8;
+  }
+  function openNote() {
+    pausedModal = true;
+    if (document.pointerLockElement) document.exitPointerLock();
+    document.getElementById('noteModal').classList.remove('hidden');
+    sfxClick(620, 0.06, 0.1);
+  }
+  function closeNote() {
+    document.getElementById('noteModal').classList.add('hidden');
+    pausedModal = false;
+  }
+  function closeHelp() {
+    document.getElementById('helpModal').classList.add('hidden');
+    pausedModal = false;
+  }
+  function updateHUD() {
+    document.getElementById('batPct').textContent = Math.round(player.battery) + '%';
+    document.getElementById('batFill').style.width = player.battery + '%';
+    document.getElementById('stamPct').textContent = Math.round(player.stamina) + '%';
+    document.getElementById('stamFill').style.width = player.stamina + '%';
+    document.getElementById('keyInv').textContent = player.hasKey ? 'KEYS: BASEMENT KEY' : 'KEYS: NONE';
+    document.getElementById('btnLight').classList.toggle('active', player.lightOn);
+    document.getElementById('objective').innerHTML = player.hasKey
+      ? '<b>GOAL:</b> Unlock the red <b>Steel Exit Door</b> at the north end!'
+      : '<b>GOAL:</b> Find the <b>Basement Key</b> behind the tiled divider.';
+  }
+
+  // Buttons
+  document.getElementById('btnStart').addEventListener('click', () => {
+    initAudio(); started = true;
+    document.getElementById('startModal').classList.add('hidden');
+    sfxClick(980, 0.05, 0.12);
+    showToast('Press [F] for Flashlight • [E] to Interact');
+  });
+  document.getElementById('btnCloseNote').addEventListener('click', closeNote);
+  document.getElementById('btnCloseHelp').addEventListener('click', closeHelp);
+  document.getElementById('btnRestartWin').addEventListener('click', () => { resetGame(); showToast('Demo restarted.'); });
+  document.getElementById('btnDither').addEventListener('click', (e) => { ditherOn = !ditherOn; e.target.classList.toggle('active', ditherOn); });
+  document.getElementById('btnCrt').addEventListener('click', (e) => {
+    crtOn = !crtOn; e.target.classList.toggle('active', crtOn);
+    document.getElementById('crtOverlay').classList.toggle('off', !crtOn);
+  });
+  document.getElementById('btnLight').addEventListener('click', () => {
+    if (!started) return;
+    if (!player.lightOn && player.battery <= 0.1) return showToast('Battery dead!');
+    player.lightOn = !player.lightOn; sfxClick(1200, 0.04, 0.12); updateHUD();
+  });
+  document.getElementById('btnAudio').addEventListener('click', (e) => {
+    audioEnabled = !audioEnabled; e.target.classList.toggle('active', audioEnabled);
+    if (droneGain && actx) droneGain.gain.setValueAtTime(audioEnabled ? 0.045 : 0, actx.currentTime);
+  });
+  document.getElementById('btnHelp').addEventListener('click', () => {
+    pausedModal = true;
+    if (document.pointerLockElement) document.exitPointerLock();
+    document.getElementById('helpModal').classList.remove('hidden');
+  });
+
+  // Collision & Interaction Check
+  function isWall(x, y) {
+    const mx = Math.floor(x), my = Math.floor(y);
+    if (mx < 0 || my < 0 || mx >= MAP_W || my >= MAP_H) return true;
+    return MAP[my * MAP_W + mx] > 0;
+  }
+  function getActiveTarget() {
+    let best = null, bestD = 1.85;
+    for (const p of props) {
+      if (p.taken) continue;
+      const d = Math.hypot(p.x - player.x, p.y - player.y);
+      if (d < bestD) { bestD = d; best = p; }
+    }
+    if (best) return best;
+    // Check north exit door at (4.5, 0.5)
+    const doorD = Math.hypot(4.5 - player.x, 0.7 - player.y);
+    if (doorD < 1.95) {
+      return { kind: 'exit', label: player.hasKey ? '[E] Unlock Steel Exit Door' : '[E] Locked — Needs Basement Key' };
+    }
+    return null;
+  }
+  function tryInteract() {
+    const t = getActiveTarget();
+    if (!t) return;
+    if (t.kind === 'note') { openNote(); }
+    else if (t.kind === 'battery') {
+      t.taken = true; player.battery = Math.min(100, player.battery + 45);
+      sfxChime(); showToast('Battery recharged +45%'); updateHUD();
+    } else if (t.kind === 'key') {
+      t.taken = true; player.hasKey = true;
+      sfxChime(); showToast('Picked up: Basement Key'); updateHUD();
+    } else if (t.kind === 'exit') {
+      if (!player.hasKey) {
+        sfxClick(220, 0.08, 0.16);
+        showToast('Locked! Find the Basement Key behind the divider.');
+        shakeTime = 0.14;
+      } else {
+        escaped = true;
+        if (document.pointerLockElement) document.exitPointerLock();
+        sfxChime();
+        document.getElementById('winModal').classList.remove('hidden');
+      }
+    }
+  }
+
+  // Render Frame (320x180 Raycaster + Sprites + PSX Dither)
+  const zBuf = new Float32Array(W);
+  const FOV = Math.PI / 3;
+
+  function render() {
+    const shakeX = shakeTime > 0 ? (Math.random() - 0.5) * 6 : 0;
+    const shakeY = shakeTime > 0 ? (Math.random() - 0.5) * 6 : 0;
+    const bobY = Math.sin(player.bob) * 3.0;
+    const horizon = Math.floor(H * 0.5 + bobY + shakeY);
+
+    // Overhead fluorescent / scare flicker factor
+    let globalAmb = 0.23;
+    if (flickerTime > 0) {
+      globalAmb = Math.random() < 0.45 ? 0.03 : 0.42;
+    }
+    // Flashlight strength & low battery flicker
+    let flPower = 0;
+    if (player.lightOn && player.battery > 0) {
+      flPower = 1.0;
+      if (player.battery < 22 && Math.random() < 0.28) flPower = 0.18;
+    }
+
+    // Fill Ceiling & Floor gradient
+    for (let y = 0; y < H; y++) {
+      const isCeil = y < horizon;
+      const dist = isCeil ? (horizon - y) / (H * 0.5) : (y - horizon) / (H * 0.5);
+      const shade = Math.min(1, dist * 1.15);
+      const baseR = isCeil ? (12 + 22 * globalAmb) * shade : (16 + 26 * globalAmb) * shade;
+      const baseG = isCeil ? (15 + 28 * globalAmb) * shade : (18 + 28 * globalAmb) * shade;
+      const baseB = isCeil ? (18 + 24 * globalAmb) * shade : (20 + 26 * globalAmb) * shade;
+      for (let x = 0; x < W; x++) {
+        const cone = flPower > 0 && !isCeil ? Math.max(0, 1 - Math.abs(x - W/2) / (W * 0.48)) * dist * flPower * 0.65 : 0;
+        const i = (y * W + x) * 4;
+        data[i]   = Math.min(255, baseR + cone * 62);
+        data[i+1] = Math.min(255, baseG + cone * 56);
+        data[i+2] = Math.min(255, baseB + cone * 42);
+        data[i+3] = 255;
+      }
+    }
+
+    // Wall Raycasting (DDA)
+    const dirX = Math.cos(player.a), dirY = Math.sin(player.a);
+    const planeX = -dirY * Math.tan(FOV / 2), planeY = dirX * Math.tan(FOV / 2);
+
+    for (let x = 0; x < W; x++) {
+      const camX = (2 * x / W - 1) + shakeX * 0.004;
+      const rdx = dirX + planeX * camX;
+      const rdy = dirY + planeY * camX;
+      let mx = Math.floor(player.x), my = Math.floor(player.y);
+      const ddx = Math.abs(1 / (rdx || 1e-6)), ddy = Math.abs(1 / (rdy || 1e-6));
+      let sx, sy, sdx, sdy;
+      if (rdx < 0) { sx = -1; sdx = (player.x - mx) * ddx; } else { sx = 1; sdx = (mx + 1 - player.x) * ddx; }
+      if (rdy < 0) { sy = -1; sdy = (player.y - my) * ddy; } else { sy = 1; sdy = (my + 1 - player.y) * ddy; }
+
+      let hit = 0, side = 0, tile = 1;
+      for (let step = 0; step < 24; step++) {
+        if (sdx < sdy) { sdx += ddx; mx += sx; side = 0; } else { sdy += ddy; my += sy; side = 1; }
+        if (mx < 0 || my < 0 || mx >= MAP_W || my >= MAP_H) { hit = 1; tile = 1; break; }
+        tile = MAP[my * MAP_W + mx];
+        if (tile > 0) { hit = 1; break; }
+      }
+      const pDist = Math.max(0.15, side === 0 ? (sdx - ddx) : (sdy - ddy));
+      zBuf[x] = pDist;
+
+      const lineH = Math.floor(H / pDist);
+      const y0 = Math.max(0, Math.floor(-lineH / 2 + horizon));
+      const y1 = Math.min(H - 1, Math.floor(lineH / 2 + horizon));
+
+      let wallX = side === 0 ? player.y + pDist * rdy : player.x + pDist * rdx;
+      wallX -= Math.floor(wallX);
+      let tx = Math.floor(wallX * TS);
+      if (side === 0 && rdx > 0) tx = TS - tx - 1;
+      if (side === 1 && rdy < 0) tx = TS - tx - 1;
+      tx = Math.max(0, Math.min(TS - 1, tx));
+
+      // Lighting: Fog + Overhead + Flashlight Cone
+      const fog = Math.max(0, Math.min(1, 1 - pDist / 9.2));
+      const screenCenter = 1 - Math.min(1, Math.abs(x - W / 2) / (W * 0.44));
+      const cone = flPower * Math.pow(screenCenter, 1.8) * Math.max(0, 1 - pDist / 7.8) * 1.38;
+      const sideDim = side === 1 ? 0.78 : 1.0;
+      const light = Math.min(1.35, (globalAmb * fog + cone) * sideDim);
+      // Red emergency exit glow
+      const exitGlow = tile === 3 ? 0.42 * fog : 0;
+
+      const tex = TEX[tile] || TEX[1];
+      for (let y = y0; y <= y1; y++) {
+        const ty = Math.max(0, Math.min(TS - 1, Math.floor(((y - (horizon - lineH / 2)) / lineH) * TS)));
+        const ti = (ty * TS + tx) * 3;
+        const i = (y * W + x) * 4;
+        let r = tex[ti] * light + exitGlow * 140;
+        let g = tex[ti+1] * light + exitGlow * 18;
+        let b = tex[ti+2] * light + exitGlow * 16;
+        if (ditherOn) {
+          const thr = (BAYER[(y & 3) * 4 + (x & 3)] / 16 - 0.5) * 16;
+          r = Math.round((r + thr) / 16) * 16;
+          g = Math.round((g + thr) / 16) * 16;
+          b = Math.round((b + thr) / 16) * 16;
+        }
+        data[i]   = Math.max(0, Math.min(255, r));
+        data[i+1] = Math.max(0, Math.min(255, g));
+        data[i+2] = Math.max(0, Math.min(255, b));
+      }
+    }
+
+    // Billboard Props (Note, Battery, Key)
+    const invDet = 1.0 / (planeX * dirY - dirX * planeY);
+    const sorted = props.filter(p => !p.taken).map(p => ({ p, d: (player.x - p.x)**2 + (player.y - p.y)**2 })).sort((a,b) => b.d - a.d);
+    for (const { p } of sorted) {
+      const sx = p.x - player.x, sy = p.y - player.y;
+      const tx = invDet * (dirY * sx - dirX * sy);
+      const ty = invDet * (-planeY * sx + planeX * sy);
+      if (ty <= 0.2) continue;
+      const scrX = Math.floor((W / 2) * (1 + tx / ty));
+      const sz = Math.max(4, Math.min(90, Math.floor(H * 0.34 / ty)));
+      const floatY = Math.sin(performance.now() * 0.004 + p.x) * (sz * 0.14);
+      const cy = horizon + Math.floor(H * 0.06 / ty + floatY);
+      const x0 = Math.max(0, scrX - Math.floor(sz / 2));
+      const x1 = Math.min(W - 1, scrX + Math.floor(sz / 2));
+      const y0 = Math.max(0, cy - Math.floor(sz / 2));
+      const y1 = Math.min(H - 1, cy + Math.floor(sz / 2));
+      for (let x = x0; x <= x1; x++) {
+        if (ty >= zBuf[x]) continue;
+        const u = (x - (scrX - sz / 2)) / sz;
+        for (let y = y0; y <= y1; y++) {
+          const v = (y - (cy - sz / 2)) / sz;
+          // Simple iconic silhouettes
+          let draw = false;
+          if (p.kind === 'note') draw = u > 0.18 && u < 0.82 && v > 0.1 && v < 0.9;
+          else if (p.kind === 'battery') draw = u > 0.3 && u < 0.7 && v > 0.18 && v < 0.86;
+          else if (p.kind === 'key') draw = (Math.hypot(u - 0.32, v - 0.5) < 0.2) || (u >= 0.45 && u <= 0.85 && v > 0.44 && v < 0.56) || (u > 0.7 && u < 0.82 && v >= 0.56 && v < 0.72);
+          if (!draw) continue;
+          const border = (u < 0.24 || u > 0.76 || v < 0.18 || v > 0.82) ? 0.72 : 1.0;
+          const i = (y * W + x) * 4;
+          data[i]   = Math.min(255, p.color[0] * border);
+          data[i+1] = Math.min(255, p.color[1] * border);
+          data[i+2] = Math.min(255, p.color[2] * border);
+        }
+      }
+    }
+
+    ctx.putImageData(frameBuf, 0, 0);
+
+    // Minimap
+    const s = 90 / MAP_W;
+    mctx.fillStyle = 'rgba(7,10,16,0.85)'; mctx.fillRect(0,0,90,90);
+    for (let y = 0; y < MAP_H; y++) {
+      for (let x = 0; x < MAP_W; x++) {
+        const t = MAP[y * MAP_W + x];
+        if (!t) continue;
+        mctx.fillStyle = t === 3 ? '#ef4444' : (t === 4 ? '#92400e' : (t === 2 ? '#475569' : '#334155'));
+        mctx.fillRect(x*s, y*s, s-0.5, s-0.5);
+      }
+    }
+    for (const p of props) {
+      if (p.taken) continue;
+      mctx.fillStyle = p.kind === 'key' ? '#facc15' : (p.kind === 'battery' ? '#22c55e' : '#e2e8f0');
+      mctx.fillRect(p.x*s - 2, p.y*s - 2, 4, 4);
+    }
+    mctx.fillStyle = '#38bdf8';
+    mctx.beginPath(); mctx.arc(player.x*s, player.y*s, 2.5, 0, Math.PI*2); mctx.fill();
+    mctx.strokeStyle = '#38bdf8'; mctx.beginPath();
+    mctx.moveTo(player.x*s, player.y*s);
+    mctx.lineTo(player.x*s + Math.cos(player.a)*8, player.y*s + Math.sin(player.a)*8); mctx.stroke();
+  }
+
+  // Main Loop
+  let lastT = performance.now();
+  function loop(now) {
+    const dt = Math.min(0.05, (now - lastT) / 1000);
+    lastT = now;
+
+    if (started && !pausedModal && !escaped) {
+      // Turn with Q/E fallback or left/right
+      if (keys['KeyQ']) player.a -= 2.0 * dt;
+      let fwd = 0, str = 0;
+      if (keys['KeyW'] || keys['ArrowUp']) fwd += 1;
+      if (keys['KeyS'] || keys['ArrowDown']) fwd -= 1;
+      if (keys['KeyA']) str -= 1;
+      if (keys['KeyD']) str += 1;
+      if (keys['ArrowLeft']) player.a -= 2.1 * dt;
+      if (keys['ArrowRight']) player.a += 2.1 * dt;
+
+      const moving = fwd !== 0 || str !== 0;
+      const sprinting = moving && (keys['ShiftLeft'] || keys['ShiftRight']) && player.stamina > 2;
+      const spd = sprinting ? 3.1 : 1.95;
+      if (sprinting) player.stamina = Math.max(0, player.stamina - 24 * dt);
+      else player.stamina = Math.min(100, player.stamina + 16 * dt);
+
+      const dx = (Math.cos(player.a) * fwd - Math.sin(player.a) * str) * spd * dt;
+      const dy = (Math.sin(player.a) * fwd + Math.cos(player.a) * str) * spd * dt;
+      const r = 0.24;
+      if (!isWall(player.x + dx + Math.sign(dx) * r, player.y)) player.x += dx;
+      if (!isWall(player.x, player.y + dy + Math.sign(dy) * r)) player.y += dy;
+
+      if (moving) {
+        player.bob += dt * (sprinting ? 14 : 9);
+        stepTimer -= dt;
+        if (stepTimer <= 0) { stepTimer = sprinting ? 0.30 : 0.48; sfxStep(); }
+      }
+
+      // Flashlight drain
+      if (player.lightOn && player.battery > 0) {
+        player.battery = Math.max(0, player.battery - 1.35 * dt);
+        if (player.battery <= 0) { player.lightOn = false; showToast('Flashlight battery depleted!'); }
+      }
+
+      // Scare zone trigger near middle corridor
+      if (!scareDone && player.y < 5.1) {
+        scareDone = true; flickerTime = 1.65; shakeTime = 0.65;
+        sfxSting();
+        showSub('"...something just slammed against the north exit door."');
+        const df = document.getElementById('damageFlash');
+        df.style.opacity = '0.85'; setTimeout(() => { df.style.opacity = '0'; }, 180);
+      }
+
+      // Prompt check
+      const t = getActiveTarget();
+      const pr = document.getElementById('prompt');
+      const rt = document.getElementById('reticle');
+      if (t) { pr.textContent = t.label; pr.style.display = 'block'; rt.classList.add('hot'); }
+      else { pr.style.display = 'none'; rt.classList.remove('hot'); }
+
+      if (flickerTime > 0) flickerTime = Math.max(0, flickerTime - dt);
+      if (shakeTime > 0) shakeTime = Math.max(0, shakeTime - dt);
+      recSec += dt;
+      const mins = String(Math.floor(recSec / 60) % 60).padStart(2, '0');
+      const secs = String(Math.floor(recSec) % 60).padStart(2, '0');
+      document.getElementById('recClock').textContent = `REC 00:${mins}:${secs}`;
+      updateHUD();
+    }
+
+    if (toastTimer > 0) { toastTimer -= dt; if (toastTimer <= 0) document.getElementById('toast').style.display = 'none'; }
+    if (subTimer > 0) { subTimer -= dt; if (subTimer <= 0) document.getElementById('subtitle').style.display = 'none'; }
+    if (crtOn) {
+      const tb = document.getElementById('trackingBar');
+      tb.style.top = ((now * 0.04) % (window.innerHeight + 40) - 20) + 'px';
+    }
+
+    render();
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
