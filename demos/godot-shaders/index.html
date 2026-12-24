@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Godot 4 Retro &amp; 2D Juice Shader Pack — Live Playground</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;}
+  body{background:#090d16;color:#f8fafc;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:12px;}
+  .app{width:100%;max-width:920px;background:#111827;border:2px solid #38bdf8;border-radius:14px;padding:14px;box-shadow:0 16px 40px rgba(0,0,0,.55);}
+  .top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;border-bottom:1px solid #1e293b;padding-bottom:10px;margin-bottom:12px;}
+  .top h1{font-size:15px;font-weight:800;color:#fff;}
+  .top span{font-size:11px;color:#38bdf8;font-weight:700;}
+  .grid{display:grid;grid-template-columns:1.15fr .85fr;gap:14px;}
+  @media(max-width:740px){.grid{grid-template-columns:1fr;}}
+  canvas{width:100%;height:auto;background:#070d18;border:2px solid #334155;border-radius:10px;display:block;}
+  .btns{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-bottom:10px;}
+  .sb{padding:7px 8px;border-radius:7px;border:1px solid #334155;background:#0b1220;color:#cbd5e1;font-size:11px;font-weight:700;cursor:pointer;text-align:left;}
+  .sb.active{border-color:#38bdf8;background:rgba(56,189,248,.16);color:#fff;}
+  .sl{margin-bottom:9px;font-size:11px;color:#94a3b8;}
+  .sl label{display:flex;justify-content:space-between;font-weight:700;margin-bottom:2px;}
+  input[type=range]{width:100%;accent-color:#38bdf8;}
+  pre{background:#060a12;border:1px solid #1e293b;border-radius:8px;padding:8px;font-size:10px;color:#7dd3fc;overflow-x:auto;font-family:ui-monospace,monospace;}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <h1>Godot 4 Retro &amp; 2D Juice Shader Pack — Live Playground</h1>
+    <span>25 .gdshader Files · Zero External Textures · CC0 1.0</span>
+  </div>
+  <div class="grid">
+    <div>
+      <canvas id="cv" width="520" height="360"></canvas>
+      <div style="margin-top:8px;font-size:11px;color:#94a3b8;display:flex;justify-content:space-between;">
+        <span>Simulated real-time preview of included Godot 4 uniforms</span>
+        <strong id="effLbl" style="color:#38bdf8;">01_crt_monitor_curvature</strong>
+      </div>
+    </div>
+    <div>
+      <div class="btns" id="btnList"></div>
+      <div class="sl"><label><span>Intensity / Amount</span><span id="iV">0.65</span></label><input id="inI" type="range" min="0" max="100" value="65"></div>
+      <div class="sl"><label><span>Animation Speed</span><span id="sV">1.0x</span></label><input id="inS" type="range" min="0" max="30" value="10"></div>
+      <pre id="code"></pre>
+    </div>
+  </div>
+</div>
+<script>
+const EFFECTS = [
+  ['crt', '01 CRT Curvature', '01_crt_monitor_curvature.gdshader', 'uniform float curvature = 0.08;\nuniform float scanline_strength = 0.35;\nuniform float vignette_strength = 0.45;'],
+  ['vhs', '02 VHS Glitch', '02_vhs_tracking_glitch.gdshader', 'uniform float wobble_strength = 0.008;\nuniform float rgb_split = 0.003;\nuniform float noise_amount = 0.08;'],
+  ['gb', '05 Game Boy 4-Col', '05_gameboy_4color_palette.gdshader', 'uniform vec4 col_darkest = #0f380f;\nuniform vec4 col_lightest = #9bbc0f;\nuniform float contrast = 1.1;'],
+  ['pix', '04 Pixelate FX', '04_pixelate_screen.gdshader', 'uniform float pixel_size = 6.0; // hint_range(1, 32)'],
+  ['out', '08 8-Way Outline', '08_2d_outline_8way.gdshader', 'uniform vec4 outline_color = vec4(1.0);\nuniform float outline_width = 1.5;'],
+  ['flash', '09 Hit Flash', '09_hit_flash_damage.gdshader', 'uniform vec4 flash_color = vec4(1.0);\nuniform float flash_amount = 0.8;'],
+  ['dis', '10 Burn Dissolve', '10_procedural_burn_dissolve.gdshader', 'uniform float dissolve_amount = 0.4;\nuniform vec4 edge_color = vec4(1.0, 0.45, 0.08, 1.0);'],
+  ['holo', '11 Hologram', '11_hologram_scanline.gdshader', 'uniform vec4 holo_color = vec4(0.22, 0.74, 0.97, 0.85);\nuniform float scan_density = 70.0;'],
+  ['water', '15 Water Ripple', '15_2d_water_ripple.gdshader', 'uniform float ripple_speed = 2.4;\nuniform float ripple_amp = 0.008;'],
+  ['wave', '19 Shockwave', '19_shockwave_distortion.gdshader', 'uniform float radius = 0.35;\nuniform float force = 0.045;'],
+];
+let cur = 'crt';
+const bl = document.getElementById('btnList');
+EFFECTS.forEach(([id, label, file, uni], idx) => {
+  const b = document.createElement('button');
+  b.className = 'sb' + (idx === 0 ? ' active' : '');
+  b.textContent = label;
+  b.onclick = () => {
+    cur = id;
+    document.querySelectorAll('.sb').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    document.getElementById('effLbl').textContent = file;
+    document.getElementById('code').textContent = '// ' + file + '\n' + uni;
+  };
+  bl.appendChild(b);
+});
+document.getElementById('code').textContent = '// ' + EFFECTS[0][2] + '\n' + EFFECTS[0][3];
+
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+const W = cv.width, H = cv.height;
+const base = document.createElement('canvas'); base.width = W; base.height = H;
+const bc = base.getContext('2d');
+
+function drawScene(t) {
+  const g = bc.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, '#0f2547'); g.addColorStop(1, '#1e3a5f');
+  bc.fillStyle = g; bc.fillRect(0, 0, W, H);
+  // Distant hills
+  bc.fillStyle = '#153243'; bc.beginPath(); bc.moveTo(0, 250); bc.quadraticCurveTo(130, 175, 260, 235); bc.quadraticCurveTo(390, 180, W, 240); bc.lineTo(W, H); bc.lineTo(0, H); bc.fill();
+  // Ground
+  bc.fillStyle = '#0d9488'; bc.fillRect(0, 255, W, 22);
+  bc.fillStyle = '#134e4a'; bc.fillRect(0, 277, W, H - 277);
+  // Glowing sun
+  bc.fillStyle = '#fde047'; bc.beginPath(); bc.arc(410, 95, 36, 0, Math.PI * 2); bc.fill();
+  // Floating gem sprite in center
+  const gy = 175 + Math.sin(t * 2) * 10;
+  bc.save(); bc.translate(220, gy);
+  if (cur === 'out') {
+    bc.fillStyle = '#ffffff'; bc.beginPath(); bc.arc(0, 0, 52, 0, Math.PI * 2); bc.fill();
+  }
+  bc.fillStyle = cur === 'flash' && Math.sin(t * 8) > 0.2 ? '#ffffff' : '#38bdf8';
+  bc.beginPath(); bc.moveTo(0, -44); bc.lineTo(40, -10); bc.lineTo(0, 44); bc.lineTo(-40, -10); bc.closePath(); bc.fill();
+  bc.fillStyle = '#bae6fd'; bc.beginPath(); bc.moveTo(0, -44); bc.lineTo(40, -10); bc.lineTo(0, -4); bc.closePath(); bc.fill();
+  bc.restore();
+  // HUD text
+  bc.fillStyle = '#f8fafc'; bc.font = 'bold 20px monospace'; bc.fillText('HP 100/100', 24, 38);
+  bc.fillStyle = '#fbbf24'; bc.fillText('COINS: 042', 24, 66);
+}
+
+let t = 0;
+function loop() {
+  const I = +document.getElementById('inI').value / 100;
+  const S = +document.getElementById('inS').value / 10;
+  document.getElementById('iV').textContent = I.toFixed(2);
+  document.getElementById('sV').textContent = S.toFixed(1) + 'x';
+  t += 0.03 * S;
+  drawScene(t);
+
+  ctx.clearRect(0, 0, W, H);
+  if (cur === 'pix') {
+    const px = Math.max(2, Math.round(2 + I * 16));
+    const sw = Math.ceil(W / px), sh = Math.ceil(H / px);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(base, 0, 0, W, H, 0, 0, sw, sh);
+    ctx.drawImage(cv, 0, 0, sw, sh, 0, 0, W, H);
+  } else {
+    ctx.drawImage(base, 0, 0);
+  }
+
+  if (cur === 'crt') {
+    ctx.fillStyle = `rgba(0,0,0,${0.18 + I * 0.45})`;
+    for (let y = 0; y < H; y += 3) ctx.fillRect(0, y, W, 1);
+    const vg = ctx.createRadialGradient(W/2, H/2, 90, W/2, H/2, W * 0.62);
+    vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, `rgba(0,0,0,${0.35 + I * 0.5})`);
+    ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+  } else if (cur === 'vhs') {
+    const bandY = ((t * 95) % H);
+    ctx.drawImage(base, 0, bandY, W, 24, (Math.sin(t * 20) * 18 * I), bandY, W, 24);
+    ctx.globalCompositeOperation = 'screen';
+    ctx.fillStyle = `rgba(255,40,80,${0.18 * I})`; ctx.fillRect(Math.sin(t*12)*6*I, 0, W, H);
+    ctx.globalCompositeOperation = 'source-over';
+  } else if (cur === 'gb') {
+    const img = ctx.getImageData(0, 0, W, H), d = img.data;
+    const pal = [[15,56,15],[48,98,48],[139,172,15],[155,188,15]];
+    for (let i = 0; i < d.length; i += 4) {
+      const lum = (0.299*d[i] + 0.587*d[i+1] + 0.114*d[i+2]) / 255;
+      const c = pal[Math.min(3, Math.floor(lum * (3.2 + I * 0.8)))];
+      d[i]=c[0]; d[i+1]=c[1]; d[i+2]=c[2];
+    }
+    ctx.putImageData(img, 0, 0);
+  } else if (cur === 'dis') {
+    const cut = 110 + I * 190;
+    ctx.fillStyle = '#070d18';
+    for (let x = 160; x < 285; x += 8) for (let y = 120; y < 245; y += 8) {
+      const h = Math.sin(x * 12.98 + y * 78.23) * 43758.5 % 1;
+      const val = Math.abs(h);
+      if (val < I * 0.95) ctx.fillRect(x, y, 8, 8);
+      else if (val < I * 0.95 + 0.14) { ctx.fillStyle = '#fb923c'; ctx.fillRect(x, y, 8, 8); ctx.fillStyle = '#070d18'; }
+    }
+  } else if (cur === 'holo') {
+    ctx.fillStyle = `rgba(34,211,238,${0.18 + I * 0.25})`; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = 'rgba(0,25,40,0.45)';
+    for (let y = (Math.floor(t*30) % 4); y < H; y += 4) ctx.fillRect(0, y, W, 2);
+  } else if (cur === 'water') {
+    for (let y = 250; y < H; y += 3) {
+      const dx = Math.sin(y * 0.15 + t * 5) * 10 * I;
+      ctx.drawImage(base, 0, y, W, 3, dx, y, W, 3);
+    }
+  } else if (cur === 'wave') {
+    const r = ((t * 140) % 260) + 20;
+    ctx.strokeStyle = `rgba(125,211,252,${0.7 * I})`; ctx.lineWidth = 6 + I * 10;
+    ctx.beginPath(); ctx.arc(220, 175, r, 0, Math.PI * 2); ctx.stroke();
+  }
+  requestAnimationFrame(loop);
+}
+loop();
+</script>
+</body>
+</html>

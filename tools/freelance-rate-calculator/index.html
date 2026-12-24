@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Freelance Minimum Rate Calculator (Free Edition) — Freelancer Profit OS</title>
+<style>
+  :root { --bg:#0b1120; --card:#111827; --border:#1f2937; --text:#f3f4f6; --muted:#9ca3af; --accent:#10b981; --accent2:#38bdf8; --warn:#f59e0b; }
+  * { box-sizing:border-box; margin:0; padding:0; font-family:Inter,system-ui,-apple-system,sans-serif; }
+  body { background:var(--bg); color:var(--text); min-height:100vh; padding:28px 16px; line-height:1.5; }
+  .wrap { max-width:900px; margin:0 auto; }
+  .badge { display:inline-block; background:rgba(16,185,129,.15); color:var(--accent); border:1px solid rgba(16,185,129,.3); padding:4px 12px; border-radius:999px; font-size:12px; font-weight:600; margin-bottom:12px; }
+  h1 { font-size:clamp(26px,4vw,36px); font-weight:800; letter-spacing:-.02em; margin-bottom:8px; }
+  .sub { color:var(--muted); margin-bottom:24px; font-size:15px; }
+  .grid { display:grid; grid-template-columns:1.1fr .9fr; gap:20px; }
+  @media(max-width:740px){ .grid{ grid-template-columns:1fr; } }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:22px; }
+  .field { margin-bottom:14px; }
+  label { display:flex; justify-content:space-between; font-size:13px; color:#d1d5db; margin-bottom:6px; font-weight:600; }
+  input { width:100%; background:#0b1120; border:1px solid #374151; color:#fff; padding:10px 12px; border-radius:10px; font-size:15px; }
+  input:focus { outline:none; border-color:var(--accent2); }
+  .kpi { background:#0b1120; border:1px solid var(--border); border-radius:12px; padding:16px; margin-bottom:12px; }
+  .kpi .lbl { font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; }
+  .kpi .val { font-size:32px; font-weight:800; color:var(--accent); margin-top:4px; }
+  .kpi.secondary .val { font-size:22px; color:var(--accent2); }
+  .kpi.warn .val { font-size:22px; color:var(--warn); }
+  .row2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .cta { margin-top:20px; background:linear-gradient(135deg,rgba(16,185,129,.14),rgba(56,189,248,.12)); border:1px solid rgba(56,189,248,.35); border-radius:16px; padding:20px; }
+  .cta h3 { font-size:17px; margin-bottom:6px; }
+  .cta p { font-size:13px; color:#d1d5db; margin-bottom:14px; }
+  .btn { display:inline-block; background:var(--accent); color:#052e16; font-weight:700; text-decoration:none; padding:10px 18px; border-radius:10px; font-size:14px; }
+  .stack { margin-top:16px; font-size:13px; color:var(--muted); border-top:1px solid var(--border); padding-top:14px; }
+  .stack a { color:var(--accent2); text-decoration:none; font-weight:600; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <span class="badge">FREE EDITION · FREELANCER PROFIT OS</span>
+  <h1>Freelance Minimum Hourly Rate Calculator</h1>
+  <p class="sub">Stop guessing your rates. Factor in taxes, unpaid admin time, vacation weeks, and overhead to see the real rate you must charge.</p>
+
+  <div class="grid">
+    <div class="card">
+      <div class="field"><label><span>Target Annual Take-Home Profit ($)</span></label><input id="income" type="number" value="60000" min="1000" step="1000"></div>
+      <div class="field"><label><span>Annual Business Expenses / Software ($)</span></label><input id="expenses" type="number" value="3600" min="0" step="100"></div>
+      <div class="field"><label><span>Effective Tax Rate (%)</span></label><input id="tax" type="number" value="25" min="0" max="60" step="1"></div>
+      <div class="field"><label><span>Working Weeks per Year</span></label><input id="weeks" type="number" value="48" min="1" max="52"></div>
+      <div class="field"><label><span>Billable Hours per Week (exclude sales/admin)</span></label><input id="hours" type="number" value="25" min="1" max="60"></div>
+    </div>
+
+    <div class="card">
+      <div class="kpi"><div class="lbl">Minimum Hourly Rate to Charge</div><div class="val" id="outHourly">$0/hr</div></div>
+      <div class="row2">
+        <div class="kpi secondary"><div class="lbl">Day Rate (8h)</div><div class="val" id="outDay">$0</div></div>
+        <div class="kpi warn"><div class="lbl">Annual Tax Reserve</div><div class="val" id="outTax">$0</div></div>
+      </div>
+      <div class="kpi secondary"><div class="lbl">Gross Revenue Needed / Year</div><div class="val" id="outGross">$0</div></div>
+
+      <div class="cta">
+        <h3>Want the Full Freelancer Profit OS ($19)?</h3>
+        <p>Unlock Multi-Project Pricing Simulator, Quarterly Tax Vault, Client Pipeline CRM, Invoice Tracker, and 7 Proven Rate-Increase Email Scripts.</p>
+        <a class="btn" href="{{PRO_GUMROAD_LINK}}" target="_blank">Upgrade to Pro OS ($19) →</a>
+        <div class="stack">
+          <strong>Free Tools We Recommend to Freelancers:</strong><br>
+          • Build your free portfolio &amp; client funnel: <a href="{{AFFILIATE_SYSTEME_LINK}}" target="_blank">Systeme.io (Free Forever Plan)</a><br>
+          • Track clients &amp; deals free: <a href="{{AFFILIATE_HUBSPOT_LINK}}" target="_blank">HubSpot Free CRM</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const ids = ['income','expenses','tax','weeks','hours'];
+const fmt = n => '$' + Math.round(n).toLocaleString('en-US');
+function calc(){
+  const income = Math.max(0, +document.getElementById('income').value || 0);
+  const expenses = Math.max(0, +document.getElementById('expenses').value || 0);
+  const taxPct = Math.min(80, Math.max(0, +document.getElementById('tax').value || 0)) / 100;
+  const weeks = Math.max(1, +document.getElementById('weeks').value || 1);
+  const hours = Math.max(1, +document.getElementById('hours').value || 1);
+
+  const preTaxProfit = income / (1 - taxPct);
+  const taxReserve = preTaxProfit - income;
+  const grossNeeded = preTaxProfit + expenses;
+  const billableYear = weeks * hours;
+  const hourly = grossNeeded / billableYear;
+
+  document.getElementById('outHourly').textContent = fmt(hourly) + '/hr';
+  document.getElementById('outDay').textContent = fmt(hourly * 8);
+  document.getElementById('outTax').textContent = fmt(taxReserve);
+  document.getElementById('outGross').textContent = fmt(grossNeeded);
+}
+ids.forEach(id => document.getElementById(id).addEventListener('input', calc));
+calc();
+</script>
+</body>
+</html>

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PSX / Analog Horror CRT UI &amp; 80 SFX — Interactive Demo</title>
+<style>
+  :root{--bg:#0a0507;--panel:#140d11;--border:#64748b;--accent:#ef4444;--txt:#f8fafc;--muted:#94a3b8;}
+  body.term{--bg:#030c06;--panel:#061a0e;--border:#22c55e;--accent:#4ade80;--txt:#d1fae5;--muted:#4ade80;}
+  *{box-sizing:border-box;margin:0;padding:0;font-family:'Courier New',ui-monospace,monospace;}
+  body{background:var(--bg);color:var(--txt);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:12px;position:relative;overflow:hidden;}
+  #scan{position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.32) 0,rgba(0,0,0,.32) 1px,transparent 1px,transparent 3px);box-shadow:inset 0 0 90px rgba(0,0,0,.85);z-index:10;}
+  #scan.off{display:none;}
+  .app{width:100%;max-width:920px;background:var(--panel);border:3px solid var(--border);padding:16px;box-shadow:0 0 40px rgba(0,0,0,.7);position:relative;z-index:2;}
+  .top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;border-bottom:2px solid var(--border);padding-bottom:10px;margin-bottom:14px;}
+  .rec{display:inline-flex;align-items:center;gap:7px;border:2px solid var(--accent);padding:4px 10px;font-weight:700;font-size:13px;}
+  .dot{width:10px;height:10px;border-radius:50%;background:var(--accent);animation:blink 1s steps(1) infinite;}
+  @keyframes blink{50%{opacity:.15;}}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;}
+  .tab{padding:5px 10px;background:#09090b;color:var(--txt);border:2px solid var(--border);font-size:11px;font-weight:700;cursor:pointer;}
+  .tab.active{border-color:var(--accent);color:var(--accent);}
+  .grid{display:grid;grid-template-columns:1.05fr .95fr;gap:14px;}
+  @media(max-width:720px){.grid{grid-template-columns:1fr;}}
+  .box{background:rgba(0,0,0,.35);border:2px solid var(--border);padding:12px;}
+  h3{font-size:11px;letter-spacing:.1em;color:var(--accent);margin-bottom:10px;text-transform:uppercase;}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;}
+  .hb{padding:10px 14px;background:linear-gradient(#261b20,#120c0f);color:var(--txt);border:2px solid var(--border);font-weight:700;font-size:12px;cursor:pointer;}
+  body.term .hb{background:linear-gradient(#0d3b1e,#051a0d);}
+  .hb:hover{border-color:var(--accent);color:var(--accent);}
+  .bar{margin-bottom:10px;}
+  .bar span{font-size:11px;display:flex;justify-content:space-between;margin-bottom:4px;}
+  .segTrack{height:18px;border:2px solid var(--border);background:#050507;padding:2px;}
+  .segFill{height:100%;background:repeating-linear-gradient(90deg,var(--accent) 0,var(--accent) 14px,transparent 14px,transparent 17px);transition:width .15s;}
+  input[type=range]{width:100%;accent-color:var(--accent);}
+  .sfxGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;}
+  .sb{padding:9px 8px;background:#09090d;color:var(--txt);border:2px solid var(--border);font-size:11px;font-weight:700;cursor:pointer;text-align:left;}
+  .sb:hover{border-color:var(--accent);color:var(--accent);}
+  .foot{display:flex;justify-content:space-between;margin-top:12px;font-size:11px;color:var(--muted);}
+</style>
+</head>
+<body>
+<div id="scan"></div>
+<div class="app">
+  <div class="top">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <div class="rec"><span class="dot"></span><span id="badge">REC</span></div>
+      <div style="font-weight:700;font-size:14px;" id="timer">00:14:29</div>
+    </div>
+    <div class="tabs">
+      <button class="tab active" onclick="setMode(false,this)">VHS CAMCORDER</button>
+      <button class="tab" onclick="setMode(true,this)">CRT TERMINAL</button>
+      <button class="tab active" id="scanBtn" onclick="toggleScan()">CRT SCANLINES: ON</button>
+    </div>
+  </div>
+  <div class="grid">
+    <div class="box">
+      <h3>Interactive Horror HUD Controls</h3>
+      <div class="btns">
+        <button class="hb" onclick="hsfx('click')">&gt; CONTINUE</button>
+        <button class="hb" onclick="hsfx('cassette')">&gt; LOAD TAPE</button>
+        <button class="hb" onclick="hsfx('boom')">&gt; QUIT</button>
+      </div>
+      <div class="bar">
+        <span><b>HEALTH / SANITY</b><b id="hV">76%</b></span>
+        <div class="segTrack"><div class="segFill" id="hF" style="width:76%;"></div></div>
+        <input type="range" min="0" max="100" value="76" oninput="document.getElementById('hF').style.width=this.value+'%';document.getElementById('hV').textContent=this.value+'%'">
+      </div>
+      <div class="bar">
+        <span><b>FLASHLIGHT BATTERY</b><b id="bV">42%</b></span>
+        <div class="segTrack"><div class="segFill" id="bF" style="width:42%;filter:hue-rotate(38deg);"></div></div>
+        <input type="range" min="0" max="100" value="42" oninput="document.getElementById('bF').style.width=this.value+'%';document.getElementById('bV').textContent=this.value+'%'">
+      </div>
+      <div style="font-size:11px;border:2px solid var(--accent);padding:7px;text-align:center;color:var(--accent);font-weight:700;" id="alert">SIGNAL LOST — TEST AUDIO ON RIGHT &gt;</div>
+    </div>
+    <div class="box">
+      <h3>Live Horror SFX Soundboard (10 Preview Sounds)</h3>
+      <div class="sfxGrid">
+        <button class="sb" onclick="hsfx('static')">01. VHS Static Burst</button>
+        <button class="sb" onclick="hsfx('crton')">02. CRT Power On</button>
+        <button class="sb" onclick="hsfx('crtoff')">03. CRT Power Off</button>
+        <button class="sb" onclick="hsfx('click')">04. Eerie Metal Click</button>
+        <button class="sb" onclick="hsfx('boom')">05. Ominous Boom</button>
+        <button class="sb" onclick="hsfx('cassette')">06. Cassette Snap</button>
+        <button class="sb" onclick="hsfx('drone')">07. Sub Bass Drone</button>
+        <button class="sb" onclick="hsfx('sting')">08. Horror Sting</button>
+        <button class="sb" onclick="hsfx('heart')">09. Heartbeat</button>
+        <button class="sb" onclick="hsfx('flash')">10. Flashlight Click</button>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <span>Full pack: 80 WAV+OGG Horror SFX + 60 PNG+SVG UI Assets</span>
+    <span>CC0 1.0 · Godot 4 &amp; Unity Ready</span>
+  </div>
+</div>
+<script>
+let sec=869;
+setInterval(()=>{sec++;const h=String(Math.floor(sec/3600)).padStart(2,'0'),m=String(Math.floor((sec%3600)/60)).padStart(2,'0'),s=String(sec%60).padStart(2,'0');document.getElementById('timer').textContent=`${h}:${m}:${s}`;},1000);
+let ctx; function ac(){if(!ctx)ctx=new(window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume();return ctx;}
+function t(type,f0,f1,dur,vol,delay=0){const a=ac(),now=a.currentTime+delay,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f0,now);if(f1!==f0)o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),now+dur);g.gain.setValueAtTime(.0001,now);g.gain.linearRampToValueAtTime(vol,now+.008);g.gain.exponentialRampToValueAtTime(.0001,now+dur);o.connect(g);g.connect(a.destination);o.start(now);o.stop(now+dur+.03);}
+function nz(dur,vol,fc=2200){const a=ac(),b=a.createBuffer(1,a.sampleRate*dur,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const s=a.createBufferSource();s.buffer=b;const f=a.createBiquadFilter();f.type='lowpass';f.frequency.value=fc;const g=a.createGain();g.gain.setValueAtTime(vol,a.currentTime);g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+dur);s.connect(f);f.connect(g);g.connect(a.destination);s.start();}
+function hsfx(k){
+  if(k==='static'){nz(.28,.32,3800);t('square',60,58,.25,.08);}
+  else if(k==='crton'){t('sine',4500,14000,.55,.06);t('sine',140,42,.2,.4);nz(.2,.16,1900);}
+  else if(k==='crtoff'){t('sine',2600,85,.35,.22);nz(.12,.2,2400);}
+  else if(k==='click'){t('square',380,190,.09,.12);t('sine',910,820,.08,.12);}
+  else if(k==='boom'){t('sine',120,36,.52,.45);t('triangle',220,150,.38,.18);}
+  else if(k==='cassette'){nz(.04,.28,2800);t('triangle',280,95,.07,.3,.03);}
+  else if(k==='drone'){t('sawtooth',52,48,1.1,.14);t('sine',78,74,1.1,.22);}
+  else if(k==='sting'){t('sawtooth',420,360,.65,.14);t('sawtooth',445,380,.65,.14);t('sine',110,32,.4,.38);}
+  else if(k==='heart'){t('sine',88,38,.18,.48,0);t('sine',72,34,.22,.36,.23);}
+  else if(k==='flash'){nz(.03,.3,3500);t('triangle',1100,280,.045,.28,.02);}
+}
+function setMode(isTerm,el){
+  document.body.className=isTerm?'term':'';
+  document.querySelectorAll('.tabs .tab').forEach((b,i)=>{if(i<2)b.classList.remove('active');});
+  el.classList.add('active');
+  document.getElementById('badge').textContent=isTerm?'> READY_':'REC';
+  document.getElementById('alert').textContent=isTerm?'ACCESS DENIED — TERMINAL MODE':'SIGNAL LOST — TEST AUDIO ON RIGHT >';
+  hsfx('click');
+}
+function toggleScan(){
+  const s=document.getElementById('scan'),b=document.getElementById('scanBtn');
+  s.classList.toggle('off');
+  const on=!s.classList.contains('off');
+  b.classList.toggle('active',on); b.textContent='CRT SCANLINES: '+(on?'ON':'OFF');
+  hsfx('flash');
+}
+</script>
+</body>
+</html>
