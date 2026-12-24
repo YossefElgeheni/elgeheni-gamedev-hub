@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IndieDev Universal UI Kit &amp; 120 SFX — Interactive Demo</title>
+<style>
+  :root{--bg:#09111f;--panel:#121f36;--border:#38bdf8;--text:#f8fafc;--muted:#94a3b8;--p1:#38bdf8;--p2:#0284c7;--pb:#075985;--s1:#334155;--s2:#1e293b;--d1:#fb7185;--d2:#e11d48;--accent:#38bdf8;--track:#0a1220;}
+  body.cozy{--bg:#241a15;--panel:#f7e8d2;--border:#b07a4f;--text:#3b2616;--muted:#7b583a;--p1:#8bcf7e;--p2:#5ca450;--pb:#3e7335;--s1:#f5cfa0;--s2:#e2ab6d;--d1:#f08c7e;--d2:#d45d4e;--accent:#e08b3e;--track:#5d4431;}
+  body.retro{--bg:#12121e;--panel:#24263b;--border:#ffd166;--text:#f8fafc;--muted:#b2b6d6;--p1:#ffd166;--p2:#f4a261;--pb:#b36b2c;--s1:#565a80;--s2:#3c3f5e;--d1:#ef476f;--d2:#c92a54;--accent:#ffd166;--track:#12131f;}
+  *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;}
+  body{background:var(--bg);color:var(--text);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:12px;transition:background .2s;}
+  .app{width:100%;max-width:920px;background:var(--panel);border:3px solid var(--border);border-radius:16px;padding:16px;box-shadow:0 18px 40px rgba(0,0,0,.45);}
+  .top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;border-bottom:2px solid rgba(148,163,184,.25);padding-bottom:10px;margin-bottom:14px;}
+  .title{font-size:16px;font-weight:800;letter-spacing:.02em;}
+  .themes{display:flex;gap:6px;}
+  .tab{padding:6px 12px;border-radius:8px;border:2px solid transparent;background:rgba(0,0,0,.22);color:var(--text);font-weight:700;font-size:12px;cursor:pointer;}
+  .tab.active{border-color:var(--accent);background:rgba(255,255,255,.12);}
+  .grid{display:grid;grid-template-columns:1.05fr .95fr;gap:14px;}
+  @media(max-width:720px){.grid{grid-template-columns:1fr;}}
+  .box{background:rgba(0,0,0,.18);border:1px solid rgba(148,163,184,.25);border-radius:12px;padding:12px;}
+  h3{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:10px;}
+  .btnRow{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;}
+  .gbtn{padding:10px 16px;border:none;border-radius:10px;font-weight:800;font-size:13px;color:#fff;cursor:pointer;box-shadow:0 4px 0 var(--pb);transition:transform .06s,filter .12s;}
+  .gbtn.pri{background:linear-gradient(var(--p1),var(--p2));box-shadow:0 4px 0 var(--pb);}
+  .gbtn.sec{background:linear-gradient(var(--s1),var(--s2));box-shadow:0 4px 0 rgba(0,0,0,.45);}
+  .gbtn.dan{background:linear-gradient(var(--d1),var(--d2));box-shadow:0 4px 0 rgba(120,10,30,.7);}
+  body.retro .gbtn.pri{color:#1b1507;}
+  .gbtn:hover{filter:brightness(1.12);}
+  .gbtn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.4);}
+  .barWrap{margin-bottom:9px;}
+  .barLbl{display:flex;justify-content:space-between;font-size:11px;font-weight:700;margin-bottom:3px;}
+  .track{height:16px;background:var(--track);border-radius:99px;border:1px solid rgba(255,255,255,.15);overflow:hidden;}
+  .fill{height:100%;border-radius:99px;transition:width .15s;}
+  input[type=range]{width:100%;margin-top:3px;accent-color:var(--accent);cursor:pointer;}
+  .ctrlRow{display:flex;align-items:center;gap:14px;margin-top:10px;font-size:12px;font-weight:700;}
+  .tog{width:46px;height:24px;border-radius:99px;background:#475569;position:relative;cursor:pointer;border:none;transition:.15s;}
+  .tog.on{background:var(--p2);}
+  .tog:after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.15s;}
+  .tog.on:after{left:25px;}
+  .sfxGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;}
+  .sbtn{padding:10px 6px;border-radius:9px;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.25);color:var(--text);font-size:11px;font-weight:700;cursor:pointer;transition:.1s;}
+  .sbtn:hover{border-color:var(--accent);background:rgba(255,255,255,.1);}
+  .sbtn:active{transform:scale(.95);}
+  .foot{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:11px;color:var(--muted);}
+  .badge{color:var(--accent);font-weight:800;}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <div class="title">IndieDev Universal UI Kit &amp; 120 SFX <span style="font-size:11px;opacity:.75;">(LIVE PREVIEW)</span></div>
+    <div class="themes">
+      <button class="tab active" onclick="setTheme('',this)">Dark Sci-Fi</button>
+      <button class="tab" onclick="setTheme('cozy',this)">Cozy Warm</button>
+      <button class="tab" onclick="setTheme('retro',this)">Retro Slate</button>
+    </div>
+  </div>
+  <div class="grid">
+    <div class="box">
+      <h3>Interactive UI Components (Click &amp; Drag!)</h3>
+      <div class="btnRow">
+        <button class="gbtn pri" onclick="sfx('confirm')">PLAY GAME</button>
+        <button class="gbtn sec" onclick="sfx('wood')">OPTIONS</button>
+        <button class="gbtn dan" onclick="sfx('error')">DELETE</button>
+      </div>
+      <div class="barWrap">
+        <div class="barLbl"><span>HEALTH</span><span id="hpV">82%</span></div>
+        <div class="track"><div class="fill" id="hpF" style="width:82%;background:linear-gradient(#fb7185,#e11d48);"></div></div>
+        <input type="range" min="0" max="100" value="82" oninput="setBar('hp',this.value)">
+      </div>
+      <div class="barWrap">
+        <div class="barLbl"><span>MANA</span><span id="mpV">64%</span></div>
+        <div class="track"><div class="fill" id="mpF" style="width:64%;background:linear-gradient(#38bdf8,#2563eb);"></div></div>
+        <input type="range" min="0" max="100" value="64" oninput="setBar('mp',this.value)">
+      </div>
+      <div class="barWrap">
+        <div class="barLbl"><span>XP</span><span id="xpV">90%</span></div>
+        <div class="track"><div class="fill" id="xpF" style="width:90%;background:linear-gradient(#34d399,#059669);"></div></div>
+        <input type="range" min="0" max="100" value="90" oninput="setBar('xp',this.value)">
+      </div>
+      <div class="ctrlRow">
+        <button class="tog on" id="t1" onclick="this.classList.toggle('on');sfx('switch')"></button><span>Audio SFX</span>
+        <label style="display:flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" checked onchange="sfx('glass')"> Fullscreen</label>
+      </div>
+    </div>
+    <div class="box">
+      <h3>Live WebAudio SFX Soundboard (12 Preview Sounds)</h3>
+      <div class="sfxGrid">
+        <button class="sbtn" onclick="sfx('wood')">Wood Click</button>
+        <button class="sbtn" onclick="sfx('glass')">Glass Click</button>
+        <button class="sbtn" onclick="sfx('pop')">Soft Pop</button>
+        <button class="sbtn" onclick="sfx('confirm')">Confirm</button>
+        <button class="sbtn" onclick="sfx('error')">Error</button>
+        <button class="sbtn" onclick="sfx('chime')">Chime</button>
+        <button class="sbtn" onclick="sfx('coin')">Coin Pickup</button>
+        <button class="sbtn" onclick="sfx('gem')">Gem Sparkle</button>
+        <button class="sbtn" onclick="sfx('levelup')">Level Up!</button>
+        <button class="sbtn" onclick="sfx('punch')">Punch Hit</button>
+        <button class="sbtn" onclick="sfx('laser')">Laser Zap</button>
+        <button class="sbtn" onclick="sfx('switch')">Switch Snap</button>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <span>Download includes 96 PNG+SVG UI assets &amp; 120 WAV+OGG SFX</span>
+    <span class="badge">CC0 1.0 · Godot 4 &amp; Unity Ready</span>
+  </div>
+</div>
+<script>
+let ctx;
+function ac(){ if(!ctx) ctx = new (window.AudioContext||window.webkitAudioContext)(); if(ctx.state==='suspended') ctx.resume(); return ctx; }
+function tone(type,f0,f1,dur,vol,delay=0){
+  const a=ac(),t=a.currentTime+delay,o=a.createOscillator(),g=a.createGain();
+  o.type=type; o.frequency.setValueAtTime(f0,t);
+  if(f1!==f0) o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+dur);
+  g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(vol,t+0.005);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(g); g.connect(a.destination); o.start(t); o.stop(t+dur+0.02);
+}
+function noise(dur,vol,fc=2000){
+  const a=ac(),b=a.createBuffer(1,a.sampleRate*dur,a.sampleRate),d=b.getChannelData(0);
+  for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1;
+  const s=a.createBufferSource(); s.buffer=b;
+  const f=a.createBiquadFilter(); f.type='lowpass'; f.frequency.value=fc;
+  const g=a.createGain(); g.gain.setValueAtTime(vol,a.currentTime); g.gain.exponentialRampToValueAtTime(0.0001,a.currentTime+dur);
+  s.connect(f); f.connect(g); g.connect(a.destination); s.start();
+}
+function sfx(k){
+  if(k==='wood'){ tone('triangle',630,280,.06,.35); noise(.02,.12,2000); }
+  else if(k==='glass'){ tone('sine',1230,1150,.09,.28); tone('sine',2480,2350,.06,.12); }
+  else if(k==='pop'){ tone('sine',305,640,.09,.3); }
+  else if(k==='confirm'){ tone('triangle',523,523,.14,.25,0); tone('sine',659,659,.22,.28,.075); }
+  else if(k==='error'){ tone('sawtooth',240,210,.11,.12,0); tone('sawtooth',185,155,.15,.14,.11); }
+  else if(k==='chime'){ tone('sine',735,735,.32,.2,0); tone('sine',1102,1102,.38,.18,.06); }
+  else if(k==='coin'){ tone('sine',988,988,.09,.24,0); tone('sine',1480,1480,.24,.28,.065); }
+  else if(k==='gem'){ [880,1100,1320,1760].forEach((f,i)=>tone('sine',f,f,.26,.16,i*.04)); }
+  else if(k==='levelup'){ [440,554,659,880].forEach((f,i)=>tone('triangle',f,f,.35,.18,i*.08)); }
+  else if(k==='punch'){ tone('sine',190,38,.16,.4); noise(.08,.22,950); }
+  else if(k==='laser'){ tone('square',1320,150,.16,.14); }
+  else if(k==='switch'){ tone('triangle',460,680,.04,.22,0); tone('sine',920,1160,.07,.24,.04); }
+}
+function setTheme(cls,el){
+  document.body.className=cls;
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active'); sfx('glass');
+}
+function setBar(id,v){
+  document.getElementById(id+'F').style.width=v+'%';
+  document.getElementById(id+'V').textContent=v+'%';
+}
+</script>
+</body>
+</html>
