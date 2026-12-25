@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://yossefelgeheni.github.io/elgeheni-gamedev-hub/</loc><priority>1.0</priority></url>
+  <url><loc>https://yossefelgeheni.github.io/elgeheni-gamedev-hub/demos/pack12/</loc><priority>1.0</priority></url>
   <url><loc>https://yossefelgeheni.github.io/elgeheni-gamedev-hub/demos/pump4/</loc><priority>1.0</priority></url>
+  <url><loc>https://yossefelgeheni.github.io/elgeheni-gamedev-hub/demos/pack11/</loc><priority>0.95</priority></url>
   <url><loc>https://yossefelgeheni.github.io/elgeheni-gamedev-hub/demos/psx-texture-studio/</loc><priority>0.95</priority></url>
   <url><loc>https://yossefelgeheni.github.io/elgeheni-gamedev-hub/demos/pack10/</loc><priority>0.95</priority></url>
   <url><loc>https://yossefelgeheni.github.io/elgeheni-gamedev-hub/demos/pack09/</loc><priority>0.95</priority></url>
