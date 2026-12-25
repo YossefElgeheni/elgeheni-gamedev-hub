@@ -89,14 +89,14 @@ h1.big span{color:#fbbf24}
   </div>
 
   <div id="titleScreen">
-    <div class="kicker">COUNTY ROUTE 9 // VHS ARCHIVE #09-B</div>
+    <div class="kicker">DEC 24 • CHRISTMAS EVE BLIZZARD // ROUTE 9 VHS #09-B</div>
     <h1 class="big">PUMP 4 <span>— 02:17 AM</span></h1>
-    <p class="desc">The previous clerk vanished at 01:55 AM leaving his VHS tape in the back monitor. Out on Highway 9, something is imitating late-night motorists.<br><strong>No cheap PNG screamers.</strong> Read the police fax, inspect every vehicle &amp; driver through the rain, and decide who gets service — and who gets locked out.</p>
-    <button class="play-btn" id="startBtn">▶ START NIGHT SHIFT (3D)</button>
+    <p class="desc">Christmas Eve, 02:17 AM. A blizzard just buried Highway 9—and the previous clerk vanished leaving his 01:55 AM VHS tape behind.<br><strong>🎙️ OPTIONAL MIC HORROR:</strong> In the blackout, <em>it can hear your real microphone</em> (or hold <b>[SPACE]</b> to steady your breath). Inspect every car, read the police fax, and lock out mimics!</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><button class="play-btn" id="startBtn">▶ START SHIFT (ENABLE MIC 🎙️)</button><button class="play-btn" id="startNoMicBtn" style="background:#1e293b;border:1.5px solid #38bdf8;box-shadow:none">▶ PLAY WITHOUT MIC</button></div>
     <div class="controls-hint">Controls: <b>WASD / Arrows</b> Walk &nbsp;•&nbsp; <b>Mouse</b> Look &nbsp;•&nbsp; <b>[E] / Click</b> Interact &nbsp;•&nbsp; <b>[F]</b> Toggle Flashlight</div>
     <div class="dev-banner">
       🛠️ <b>Game Devs:</b> Built 100% with real Blender 5.3.1 CC0 models from our store!<br>
-      <a href="https://itch.io/s/247578/indiedev-8-pack-mega-bundle-104-3d-models-horror-kit-psx" target="_blank">Grab All 128 PSX 3D Models + Godot Kit Mega Bundle →</a> &nbsp;|&nbsp;
+      <a href="https://itch.io/s/247578/indiedev-9-pack-mega-bundle-128-3d-models-psx-horror" target="_blank">Grab All 128 PSX 3D Models + Godot Kit Mega Bundle →</a> &nbsp;|&nbsp;
       <a href="https://elgeheni.itch.io/psx-horror-3d-starter-free" target="_blank">20 Free 3D Models →</a>
     </div>
   </div>
@@ -110,8 +110,8 @@ h1.big span{color:#fbbf24}
     </div>
     <div class="dev-banner">
       🔥 <b>Want to build your own PSX Horror Game like PUMP 4?</b><br>
-      Download the <b>Director's Cut + Full Unminified Source Code ($1.99)</b> below, or unlock all <b>128 Blender PSX 3D Models (Gas Station, Cars, Weapons, Characters &amp; Monsters)</b>:<br>
-      <a href="https://itch.io/s/247578/indiedev-8-pack-mega-bundle-104-3d-models-horror-kit-psx" target="_blank">★ View Complete 9-Pack PSX Studio Mega Bundle (Save 75%) →</a>
+      Download the <b>Directors Cut + Full Unminified Source Code ($1.99)</b> below, or unlock all <b>128 Blender PSX 3D Models (Gas Station, Cars, Weapons, Characters &amp; Monsters)</b>:<br>
+      <a href="https://itch.io/s/247578/indiedev-9-pack-mega-bundle-128-3d-models-psx-horror" target="_blank">★ View Complete 9-Pack PSX Studio Mega Bundle (Save 75%) →</a>
     </div>
   </div>
 </div>
@@ -549,8 +549,8 @@ function sfx(kind) {
 const S = {
   started: false,
   pausedModal: false,
-  px: -0.8, py: 1.66, pz: 1.2,
-  yaw: Math.PI, pitch: -0.04,
+  px: -0.5, py: 1.66, pz: 0.6,
+  yaw: 0.0, pitch: -0.06,
   flashOn: true,
   powerOn: true,
   shutterClosed: false,
@@ -558,7 +558,7 @@ const S = {
   vhsWatched: false,
   coolerStocked: false,
   phase: 0,
-  // Phase 0: Read initial Fax #09 & watch Marcus's 01:55 AM VHS log + restock cooler
+  // Phase 0: Read initial Fax #09 & watch Marcuss 01:55 AM VHS log + restock cooler
   // Phase 1: Customer #1 arrives at Pump 4 (02:31 AM — Panicked Flannel Trucker — REAL HUMAN!)
   // Phase 2: Customer #2 arrives at Pump 4 (02:58 AM — Yellow Raincoat Driver — SILENT ENGINE + REPEATS MARCUS'S VHS LINE = MIMIC!)
   // Phase 3: Blackout at 03:22 AM! Fake Highway Patrol arrives out front + Tall 2.35m Mimic stalks in the fog while you reset Exterior Breaker on East Wall!
@@ -624,7 +624,7 @@ function triggerEnding(code) {
   if (code === 'A') {
     k.textContent = 'ENDING A (1/3) — 04:00 AM // TRUE CONTAINMENT SURVIVOR';
     t.innerHTML = 'PROTOCOL <span>HELD</span>';
-    d.textContent = 'You spared the terrified human trucker, caught the cold-engine Raincoat Mimic repeating Marcus\'s final VHS words, saw through the fake Highway Patrol broadcast, held the 2.35m Stalker back with disciplined flashlight beams in the blackout, and transmitted the evidence to Hazmat Response.';
+    d.textContent = 'You spared the terrified human trucker, caught the cold-engine Raincoat Mimic repeating Marcuss final VHS words, saw through the fake Highway Patrol broadcast, held the 2.35m Stalker back with disciplined flashlight beams in the blackout, and transmitted the evidence to Hazmat Response.';
   } else if (code === 'B') {
     k.textContent = 'ENDING B (2/3) — 04:00 AM // SURVIVED WITH BLOOD ON YOUR HANDS';
     t.innerHTML = 'FALSE <span>POSITIVE</span>';
@@ -655,7 +655,7 @@ Before approving ANY Pump 4 transaction at the Cash Register:
   2. Physically inspect the vehicle at Pump 4 (engine heat/idle sound & plate).
   3. Listen for vocal mimicry (entities repeat recorded human phrases verbatim).
 
-[NEXT STEP]: Watch Marcus's VHS Tape on the back CRT Monitor & check the Soda Cooler.`,
+[NEXT STEP]: Watch Marcuss VHS Tape on the back CRT Monitor & check the Soda Cooler.`,
         [{ label: 'Understood — Check Back CRT Monitor & Cooler', fn: () => {
           checkPhase0Ready();
         }}], true);
@@ -678,7 +678,7 @@ To restore power: Exit via the front door, keep your FLASHLIGHT [F] aimed direct
         openModal('THERMAL FAX // ACTIVE DIRECTIVE',
 `PROTOCOL REMINDER:
 - Real motorists have warm idling engines, misting breath, and normal plates.
-- Mimics arrive in dead-silent coasting cars and repeat phrases stolen from prior victims (like Marcus's 01:55 AM VHS log).`,
+- Mimics arrive in dead-silent coasting cars and repeat phrases stolen from prior victims (like Marcuss 01:55 AM VHS log).`,
         [{ label: 'Close Fax' }], true);
       }
     }
@@ -687,7 +687,7 @@ To restore power: Exit via the front door, keep your FLASHLIGHT [F] aimed direct
   // 2. Back CRT Monitor + VHS Tape (3.1, 1.15, 2.8)
   spots.push({
     x: 3.1, y: 1.25, z: 2.8, r: 2.3,
-    label: '[E] Play Marcus's 01:55 AM VHS Log',
+    label: '[E] Play Marcus 01:55 AM VHS Log',
     act: () => {
       S.vhsWatched = true;
       openModal('CRT SECURITY MONITOR // VHS TAPE #01:55 AM (CLERK: MARCUS)',
@@ -695,8 +695,8 @@ To restore power: Exit via the front door, keep your FLASHLIGHT [F] aimed direct
 MARCUS (whispering): "Pump 4 light keeps flickering, man. A dark sedan just rolled up to the island without its engine even running..."
 
 [DOOR CHIME RINGS ON TAPE]
-VOICE OUTSIDE: "...Evening, boss. Tank's bone dry—put twenty on Pump Four, keep the receipt."
-MARCUS: "Wait—why isn't your engine ticking? Hey—stay back from the glass—"
+VOICE OUTSIDE: "...Evening, boss. Tank is bone dry—put twenty on Pump Four, keep the receipt."
+MARCUS: "Wait—why is not your engine ticking? Hey—stay back from the glass—"
 [TAPE CUTS TO BLUE STATIC]`,
       [{ label: 'Eject Note — Remember that exact phrase ("put twenty on Pump Four, keep the receipt")', fn: () => checkPhase0Ready() }]);
     }
@@ -724,7 +724,7 @@ MARCUS: "Wait—why isn't your engine ticking? Hey—stay back from the glass—
       label: '[E] Pick Up 90s Pump-Action Shotgun',
       act: () => {
         if (S.phase < 2) {
-          say('Marcus's 12-gauge under the ledger. No reason to carry a loaded shotgun until there's real danger.');
+          say('Marcus 12-gauge under the ledger. No reason to carry a loaded shotgun until theres real danger.');
         } else {
           S.hasShotgun = true;
           sfx('shotgun');
@@ -746,7 +746,7 @@ MARCUS: "Wait—why isn't your engine ticking? Hey—stay back from the glass—
         if (S.phase === 1) {
           openModal('COUNTER INTERCOM // MOTORIST #1 (RED FLANNEL TRUCKER)',
 `The shivering driver presses a crumpled $20 bill against the glass slot:
-"Buddy, please—something stood in the middle of Route 9 two miles back! I swerved through a ditch, my needle's on E, and if you don't unlock Pump 4 right now I'm stranded out here!"
+"Buddy, please—something stood in the middle of Route 9 two miles back! I swerved through a ditch, my needle is on E, and if you do not unlock Pump 4 right now I'm stranded out here!"
 
 ${S.inspectedCar1 ? '✓ YOUR INSPECTION NOTES: Engine block is hot & rattling loudly; exhaust visible in rain; standard Nevada county plate 4TR-881.' : '⚠ TIP: You have not walked outside to inspect his vehicle at Pump 4 yet!'}`,
           [
@@ -757,7 +757,7 @@ ${S.inspectedCar1 ? '✓ YOUR INSPECTION NOTES: Engine block is hot & rattling l
             }},
             { label: 'Deny Service & Lock Pump 4 (Send Him Away Unfueled)', danger: true, fn: () => {
               S.truckerSaved = false;
-              say('TRUCKER: "No—please! My tank won't make two miles—!" His taillights fade helplessly into the fog...', 6000);
+              say('TRUCKER: "No—please! My tank will not make two miles—!" His taillights fade helplessly into the fog...', 6000);
               advanceToPhase2();
             }},
             { label: 'Step Back — Inspect His Car at Pump 4 First' }
@@ -766,7 +766,7 @@ ${S.inspectedCar1 ? '✓ YOUR INSPECTION NOTES: Engine block is hot & rattling l
           openModal('COUNTER INTERCOM // MOTORIST #2 (YELLOW RAINCOAT)',
 `The hood drips rainwater onto the mat, though his shoulders never rise or fall to breathe. His voice sounds subtly spliced, like magnetic tape:
 
-"...Evening, boss. Tank's bone dry—put twenty on Pump Four, keep the receipt."
+"...Evening, boss. Tank is bone dry—put twenty on Pump Four, keep the receipt."
 
 ${S.inspectedCar2 ? '✓ YOUR INSPECTION NOTES: Sedan rolled in DEAD SILENT (0 RPM, ice-cold hood, blank rusted plate) — AND that is word-for-word the exact line from the 01:55 AM disappearance tape!' : '⚠ Think carefully: Compare what he just said to the 01:55 AM VHS tape, or inspect his sedan outside!'}`,
           [
@@ -810,7 +810,7 @@ CONCLUSION: Consistent with a genuine panicked human motorist.`,
           openModal('PUMP 4 VEHICLE INSPECTION // 03:01 AM',
 `• ENGINE & EXHAUST: Dead silent. No heat rising from the hood. Wet tires coasted to a stop in neutral.
 • LICENSE PLATE: Blank corroded metal plate—identical to an abandoned wreck.
-• BACK SEAT: A torn blue SunMart clerk vest (Marcus's size) lies crumpled on the rear floorboard!
+• BACK SEAT: A torn blue SunMart clerk vest (Marcuss size) lies crumpled on the rear floorboard!
 
 CONCLUSION: ANOMALOUS MIMIC. DO NOT SERVE — LOCK DOWN COUNTER IMMEDIATELY!`,
           [{ label: 'Get Back Inside & Trigger Lockdown at Register!' }]);
@@ -848,7 +848,7 @@ function checkPhase0Ready() {
   } else if (S.phase === 0) {
     const todo = [];
     if (!S.faxRead0) todo.push('read Police Fax');
-    if (!S.vhsWatched) todo.push('watch Marcus's 01:55 AM VHS on back CRT');
+    if (!S.vhsWatched) todo.push('watch Marcus 01:55 AM VHS on back CRT');
     if (!S.coolerStocked) todo.push('restock Soda Cooler');
     setObj('Shift checklist: ' + todo.join(' + ') + '.');
   }
@@ -859,7 +859,7 @@ function advanceToPhase2() {
   setTimeout(() => {
     sfx('dread');
     setObj('02:58 AM: Another dark sedan just coasted up to Pump 4 without engine noise. Inspect it carefully & decide at the register.', '02:58 AM');
-    say('02:58 AM... A second car rolled under the Pump 4 canopy. You didn't hear an engine.', 5500);
+    say('02:58 AM... A second car rolled under the Pump 4 canopy. You did not hear an engine.', 5500);
   }, 900);
 }
 
@@ -911,15 +911,18 @@ window.addEventListener('mousemove', e => {
   }
 });
 
-document.getElementById('startBtn').onclick = () => {
+function launchShift(withMic) {
   initAudio();
+  if (withMic) enableMic();
   sfx('click');
   document.getElementById('titleScreen').style.display = 'none';
   document.getElementById('hud').style.display = 'flex';
   S.started = true;
-  canvas.requestPointerLock?.();
-  say('02:17 AM. The thermal fax machine on the counter is printing an emergency county dispatch...', 5500);
-};
+  try { canvas.requestPointerLock?.(); } catch(e) {}
+  say('DEC 24 — 02:17 AM. Blizzard outside. The thermal fax machine on the counter is printing an emergency dispatch...', 5500);
+}
+document.getElementById('startBtn').onclick = () => launchShift(true);
+document.getElementById('startNoMicBtn').onclick = () => launchShift(false);
 
 // Simple AABB collision boxes so player walks cleanly through front doorway (x: 1.5 .. 3.1 at z = -4.0)
 function blocked(nx, nz) {
@@ -971,6 +974,39 @@ function drawParts(parts, modelMat, snap=1) {
   }
 }
 
+
+// --- v2.0: Live Microphone Noise Detector + 3D Blizzard Snowflakes ---
+let micAnalyser = null, micData = null, micLevel = 0, micEnabled = false;
+async function enableMic() {
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    if (!actx) initAudio();
+    const src = actx.createMediaStreamSource(stream);
+    micAnalyser = actx.createAnalyser();
+    micAnalyser.fftSize = 256;
+    micData = new Uint8Array(micAnalyser.frequencyBinCount);
+    src.connect(micAnalyser);
+    micEnabled = true;
+  } catch (e) {
+    micEnabled = false;
+  }
+}
+function sampleMicLevel() {
+  if (keys['Space']) return 0.02; // Holding breath!
+  if (!micEnabled || !micAnalyser) return 0.12;
+  micAnalyser.getByteTimeDomainData(micData);
+  let sum = 0;
+  for (let i=0;i<micData.length;i++) { const v = (micData[i]-128)/128; sum += v*v; }
+  return Math.min(1.0, Math.sqrt(sum / micData.length) * 4.2);
+}
+const SNOW_PART = makeBoxPart(0.07, 0.07, 0.07, 1, 1, [0.92,0.96,1.0,1], null, [0.45,0.5,0.6]);
+const SNOWFLAKES = Array.from({length: 65}, (_, i) => ({
+  x: ((i * 73) % 24) - 12,
+  y: ((i * 37) % 50) / 10,
+  z: -4.4 - ((i * 53) % 130) / 10,
+  spd: 1.3 + (i % 7) * 0.22
+}));
+
 let lastT = performance.now();
 function frame(now) {
   const dt = Math.min(0.05, (now - lastT) / 1000);
@@ -1011,8 +1047,10 @@ function frame(now) {
       const heldByBeam = S.flashOn && dot > 0.78 && dist < 17.0;
       if (!heldByBeam) {
         // Silently creeps closer through the fog when you look away or turn off your light!
-        S.mimicX -= (dx / dist) * 1.95 * dt;
-        S.mimicZ -= (dz / dist) * 1.95 * dt;
+        micLevel = sampleMicLevel();
+        const hearBoost = 1.0 + micLevel * 2.4;
+        S.mimicX -= (dx / dist) * 1.85 * hearBoost * dt;
+        S.mimicZ -= (dz / dist) * 1.85 * hearBoost * dt;
       }
       if (dist < 1.55) {
         if (S.hasShotgun) {
@@ -1146,6 +1184,13 @@ function frame(now) {
     drawParts(MODELS.mimic, mat4TRS(S.mimicX, 0.0, S.mimicZ, angToPlayer + Math.PI), 1);
   }
 
+  // Render 3D Christmas Eve Blizzard Snowflakes outside storefront window!
+  for (const sf of SNOWFLAKES) {
+    sf.y -= sf.spd * dt;
+    sf.x += Math.sin(S.time + sf.z) * 0.4 * dt;
+    if (sf.y < 0.05) sf.y = 4.8;
+    drawParts(SNOW_PART, mat4TRS(sf.x, sf.y, sf.z, 0), 0);
+  }
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
