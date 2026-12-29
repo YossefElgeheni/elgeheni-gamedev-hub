@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>n8n AI WhatsApp / Telegram Bot Simulator — Elgeheni Studio</title>
+<style>
+  :root{--bg:#f4f3ef;--card:#fff;--ink:#121316;--muted:#5b606a;--line:#e2dfd8;--accent:#0f766e;--accent2:#b45309;--ok:#15803d;--node:#f8f7f3;}
+  *{box-sizing:border-box;margin:0;padding:0;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+  body{background:var(--bg);color:var(--ink);min-height:100vh}
+  header{background:#fff;border-bottom:1px solid var(--line);padding:15px 26px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+  .brand{font-weight:900;font-size:15px;display:flex;align-items:center;gap:10px}
+  .dot{width:10px;height:10px;border-radius:50%;background:var(--accent)}
+  .nav{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .nav a{color:var(--muted);text-decoration:none;font-size:13px;font-weight:600}
+  .lang{border:1px solid var(--line);background:#faf9f6;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:800;cursor:pointer}
+  main{max-width:1280px;margin:0 auto;padding:24px;display:grid;grid-template-columns:1fr 1.15fr;gap:22px}
+  @media(max-width:920px){main{grid-template-columns:1fr;padding:14px}}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:14px}
+  h1{font-size:21px;font-weight:900;letter-spacing:-0.02em}
+  .sub{font-size:13px;color:var(--muted);line-height:1.5}
+  .presets{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:#faf9f6;font-size:12px;font-weight:700;cursor:pointer}
+  .chip:hover,.chip.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .chat{background:#efede7;border-radius:14px;padding:14px;height:290px;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+  .msg{max-width:86%;padding:10px 13px;border-radius:12px;font-size:13px;line-height:1.45}
+  .msg.user{align-self:flex-end;background:#0f172a;color:#fff;border-bottom-right-radius:3px}
+  .msg.bot{align-self:flex-start;background:#fff;border:1px solid var(--line);border-bottom-left-radius:3px}
+  .composer{display:flex;gap:8px}
+  .composer input{flex:1;border:1px solid var(--line);border-radius:10px;padding:11px 13px;font-size:13.5px;outline:none}
+  .composer button{background:var(--accent);color:#fff;border:none;border-radius:10px;padding:0 18px;font-weight:800;cursor:pointer}
+  .flow{display:flex;flex-direction:column;gap:9px}
+  .node{display:flex;align-items:center;justify-content:space-between;background:var(--node);border:1.5px solid var(--line);border-radius:12px;padding:11px 14px;transition:all .2s}
+  .node.run{border-color:var(--accent2);background:#fffbeb}
+  .node.done{border-color:var(--ok);background:#f0fdf4}
+  .node b{font-size:13px;display:block}
+  .node span{font-size:11.5px;color:var(--muted)}
+  .st{font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;background:#e5e7eb;color:#374151}
+  .node.run .st{background:#fde68a;color:#78350f}
+  .node.done .st{background:#bbf7d0;color:#14532d}
+  table{width:100%;border-collapse:collapse;font-size:12px}
+  th,td{padding:8px 9px;border-bottom:1px solid var(--line);text-align:start}
+  th{color:var(--muted);font-weight:800;font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+  .cta{display:inline-block;text-align:center;background:#0f172a;color:#fff;text-decoration:none;font-weight:800;padding:12px 16px;border-radius:12px;font-size:13.5px}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><span class="dot"></span> <span id="hdrBrand">ELGEHENI STUDIO · n8n AI BOT SIMULATOR</span></div>
+  <div class="nav">
+    <a href="../../services/" id="navBack">← All Services</a>
+    <a href="../3d-configurator/" id="nav3d">3D Product Viewer</a>
+    <button class="lang" id="langBtn">العربية</button>
+  </div>
+</header>
+
+<main>
+  <section class="panel">
+    <div>
+      <h1 id="tTitle">Live WhatsApp / Telegram AI Bot Demo</h1>
+      <p class="sub" id="tSub">Pick a business scenario or type a custom customer message to watch the 5-node n8n AI pipeline qualify intent, log to Google Sheets CRM, and reply automatically.</p>
+    </div>
+    <div class="presets" id="presets">
+      <button class="chip active" data-p="clinic" id="pClinic">Dental Clinic Booking</button>
+      <button class="chip" data-p="realty" id="pRealty">Real Estate Viewing</button>
+      <button class="chip" data-p="ecom" id="pEcom">E-Commerce Order</button>
+    </div>
+    <div class="chat" id="chat"></div>
+    <div class="composer">
+      <input id="msgInput" placeholder="Type a customer message..." />
+      <button id="sendBtn">Send</button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div>
+      <h1 id="tPipe">5-Node n8n Workflow Execution</h1>
+      <p class="sub" id="tPipeSub">Exact architecture delivered as importable JSON + live Google Sheets &amp; WhatsApp Cloud API setup in 48 hours.</p>
+    </div>
+    <div class="flow" id="flow">
+      <div class="node" data-i="0"><div><b>1. WhatsApp / Form Webhook</b><span>POST JSON payload received</span></div><div class="st">IDLE</div></div>
+      <div class="node" data-i="1"><div><b>2. Normalize &amp; Guardrails</b><span>Clean phone, name &amp; language</span></div><div class="st">IDLE</div></div>
+      <div class="node" data-i="2"><div><b>3. AI Intent &amp; Slot Extractor</b><span>OpenAI / Gemini / Groq Agent</span></div><div class="st">IDLE</div></div>
+      <div class="node" data-i="3"><div><b>4. Google Sheets CRM Log</b><span>Append qualified row + score</span></div><div class="st">IDLE</div></div>
+      <div class="node" data-i="4"><div><b>5. Instant Reply + Owner Alert</b><span>WhatsApp / Telegram confirmation</span></div><div class="st">IDLE</div></div>
+    </div>
+
+    <div style="margin-top:6px">
+      <div style="font-size:11.5px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px" id="tCrm">Live CRM Sheet Preview</div>
+      <table>
+        <thead><tr><th>Scenario</th><th>Intent</th><th>Summary</th><th>Score</th></tr></thead>
+        <tbody id="crmBody"></tbody>
+      </table>
+    </div>
+    <a class="cta" href="../../services/" id="ctaBtn">Build This Bot for My Business ($150 / 48h) →</a>
+  </section>
+</main>
+
+<script>
+(function(){
+  let lang = 'en', mode = 'clinic';
+  const copy = {
+    en: {
+      brand: 'ELGEHENI STUDIO · n8n AI BOT SIMULATOR',
+      back: '← All Services', d3: '3D Product Viewer', langBtn: 'العربية',
+      title: 'Live WhatsApp / Telegram AI Bot Demo',
+      sub: 'Pick a business scenario or type a custom customer message to watch the 5-node n8n AI pipeline qualify intent, log to Google Sheets CRM, and reply automatically.',
+      clinic: 'Dental Clinic Booking', realty: 'Real Estate Viewing', ecom: 'E-Commerce Order',
+      ph: 'Type a customer message...', send: 'Send',
+      pipe: '5-Node n8n Workflow Execution',
+      pipeSub: 'Exact architecture delivered as importable JSON + live Google Sheets & WhatsApp Cloud API setup in 48 hours.',
+      crm: 'Live CRM Sheet Preview',
+      cta: 'Build This Bot for My Business ($150 / 48h) →',
+      samples: {
+        clinic: 'Hi, I need a teeth cleaning appointment tomorrow at 5 PM.',
+        realty: 'Hello, is the 3BR apartment in New Cairo available for viewing Friday?',
+        ecom: 'I want to order 2 black smart speakers delivered to Alexandria.'
+      },
+      replies: {
+        clinic: 'Booked! Your dental cleaning slot is reserved for tomorrow at 5:00 PM. We sent the location pin and reminder to your WhatsApp.',
+        realty: 'Available! Our agent reserved a private viewing for Friday at 2:00 PM in New Cairo. Brochure & Google Maps pin sent.',
+        ecom: 'Order confirmed! 2x Black Smart Speaker logged to our fulfillment sheet for Alexandria. Total & tracking link sent.'
+      }
+    },
+    ar: {
+      brand: 'استوديو الجهيني · محاكي بوتات n8n الذكية',
+      back: '← كل الخدمات', d3: 'عارض 3D', langBtn: 'EN',
+      title: 'تجربة حية لبوت واتساب / تيليجرام بالذكاء الاصطناعي',
+      sub: 'اختر نشاطك أو اكتب رسالة عميل وشاهد رحلة الرسالة عبر 5 عقد n8n من الاستقبال لتحليل الطلب وتسجيله في Google Sheets والرد الفوري.',
+      clinic: 'حجز عيادة أسنان', realty: 'معاينة عقارية', ecom: 'طلب متجر إلكتروني',
+      ph: 'اكتب رسالة عميل...', send: 'إرسال',
+      pipe: 'تنفيذ مسار العمل على n8n (5 عقد)',
+      pipeSub: 'نفس الهيكل يُسلَّم كملف JSON جاهز للاستيراد وربط WhatsApp Cloud API و Google Sheets خلال 48 ساعة.',
+      crm: 'معاينة جدول Google Sheets CRM المباشر',
+      cta: 'اطلب البوت ده لنشاطك خلال 48 ساعة →',
+      samples: {
+        clinic: 'مساء الخير، عايز أحجز كشف وتنظيف أسنان بكرة الساعة 5.',
+        realty: 'لو سمحت، الشقة الـ 3 غرف في التجمع متاحة للمعاينة يوم الجمعة؟',
+        ecom: 'عايز أطلب 2 سماعة سوداء توصيل لإسكندرية، السعر كام؟'
+      },
+      replies: {
+        clinic: 'تم الحجز بنجاح! موعد تنظيف الأسنان بكرة الساعة 5:00 مساءً. بعتنالك اللوكيشن ورسالة تذكير على واتساب.',
+        realty: 'متاحة للمعاينة! تم تسجيل موعدك يوم الجمعة الساعة 2:00 ظهراً في التجمع مع إرسال البروشور واللوكيشن.',
+        ecom: 'تم تسجيل الطلب! عدد 2 سماعة سوداء توصيل لإسكندرية. تم حفظ الطلب في جدول الشحن وإرسال تفاصيل الدفع.'
+      }
+    }
+  };
+
+  const chat = document.getElementById('chat');
+  const flowNodes = [...document.querySelectorAll('.node')];
+  const crmBody = document.getElementById('crmBody');
+  const msgInput = document.getElementById('msgInput');
+
+  function applyLang(){
+    const c = copy[lang];
+    document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    document.getElementById('hdrBrand').textContent = c.brand;
+    document.getElementById('navBack').textContent = c.back;
+    document.getElementById('nav3d').textContent = c.d3;
+    document.getElementById('langBtn').textContent = c.langBtn;
+    document.getElementById('tTitle').textContent = c.title;
+    document.getElementById('tSub').textContent = c.sub;
+    document.getElementById('pClinic').textContent = c.clinic;
+    document.getElementById('pRealty').textContent = c.realty;
+    document.getElementById('pEcom').textContent = c.ecom;
+    msgInput.placeholder = c.ph;
+    document.getElementById('sendBtn').textContent = c.send;
+    document.getElementById('tPipe').textContent = c.pipe;
+    document.getElementById('tPipeSub').textContent = c.pipeSub;
+    document.getElementById('tCrm').textContent = c.crm;
+    document.getElementById('ctaBtn').textContent = c.cta;
+  }
+
+  function addMsg(text, who){
+    const d = document.createElement('div');
+    d.className = 'msg ' + who;
+    d.textContent = text;
+    chat.appendChild(d);
+    chat.scrollTop = chat.scrollHeight;
+  }
+
+  function runPipeline(userText){
+    const c = copy[lang];
+    addMsg(userText, 'user');
+    flowNodes.forEach(n=>{ n.className='node'; n.querySelector('.st').textContent='WAIT'; });
+    flowNodes.forEach((n,i)=>{
+      setTimeout(()=>{
+        n.className = 'node run'; n.querySelector('.st').textContent = 'RUN';
+        setTimeout(()=>{
+          n.className = 'node done'; n.querySelector('.st').textContent = 'OK';
+          if(i === 3){
+            const tr = document.createElement('tr');
+            const label = mode === 'clinic' ? c.clinic : mode === 'realty' ? c.realty : c.ecom;
+            const intent = mode === 'clinic' ? 'BOOKING' : mode === 'realty' ? 'VIEWING' : 'ORDER';
+            tr.innerHTML = `<td>${label}</td><td><b>${intent}</b></td><td>${userText.slice(0,38)}${userText.length>38?'…':''}</td><td>92 HOT</td>`;
+            crmBody.prepend(tr);
+          }
+          if(i === 4){
+            addMsg(c.replies[mode], 'bot');
+          }
+        }, 180);
+      }, i * 240);
+    });
+  }
+
+  document.querySelectorAll('#presets .chip').forEach(btn=>{
+    btn.onclick = ()=>{
+      document.querySelectorAll('#presets .chip').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      mode = btn.dataset.p;
+      runPipeline(copy[lang].samples[mode]);
+    };
+  });
+  document.getElementById('sendBtn').onclick = ()=>{
+    const v = msgInput.value.trim();
+    if(!v) return;
+    msgInput.value = '';
+    runPipeline(v);
+  };
+  msgInput.addEventListener('keydown', e=>{ if(e.key==='Enter') document.getElementById('sendBtn').click(); });
+  document.getElementById('langBtn').onclick = ()=>{
+    lang = lang === 'en' ? 'ar' : 'en';
+    applyLang();
+  };
+
+  applyLang();
+  runPipeline(copy.en.samples.clinic);
+})();
+</script>
+</body>
+</html>

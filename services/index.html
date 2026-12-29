@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Elgeheni Studio — B2B AI Automation, Three.js 3D &amp; Godot 4 Services</title>
+<meta name="description" content="Fixed-price 48–72h engineering sprints: n8n AI WhatsApp/Telegram booking bots, lightweight Three.js 3D product viewers, Blender 5.3.1 hard-surface 3D &amp; Godot 4 systems." />
+<style>
+  :root{--bg:#f4f3ef;--card:#fff;--ink:#121316;--muted:#5b606a;--line:#e2dfd8;--accent:#0f172a;--teal:#0f766e;--gold:#b45309;}
+  *{box-sizing:border-box;margin:0;padding:0;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+  body{background:var(--bg);color:var(--ink);line-height:1.55}
+  header{background:#fff;border-bottom:1px solid var(--line);padding:16px 28px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+  .brand{font-weight:900;font-size:15px;letter-spacing:-0.01em}
+  .nav{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .nav a{color:var(--muted);text-decoration:none;font-size:13px;font-weight:600}
+  .lang{border:1px solid var(--line);background:#faf9f6;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:800;cursor:pointer}
+  .wrap{max-width:1120px;margin:0 auto;padding:44px 20px 64px}
+  .eyebrow{font-size:11.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+  h1{font-size:clamp(30px,4.5vw,46px);font-weight:900;letter-spacing:-0.03em;line-height:1.08;max-width:820px;margin-bottom:14px}
+  .lead{font-size:16.5px;color:var(--muted);max-width:740px;margin-bottom:26px}
+  .ctaRow{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:44px}
+  .btn{display:inline-block;padding:13px 22px;border-radius:11px;font-weight:800;text-decoration:none;font-size:14px}
+  .btn.dark{background:var(--accent);color:#fff}
+  .btn.teal{background:var(--teal);color:#fff}
+  .btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-bottom:44px}
+  @media(max-width:780px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;display:flex;flex-direction:column;justify-content:space-between;gap:14px}
+  .tag{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--teal);margin-bottom:6px}
+  .card h2{font-size:20px;font-weight:900;margin-bottom:6px}
+  .card p{font-size:13.5px;color:var(--muted)}
+  .card a{font-weight:800;font-size:13.5px;color:var(--accent);text-decoration:none;border-bottom:2px solid var(--gold);width:fit-content;padding-bottom:2px}
+  .tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:44px}
+  @media(max-width:820px){.tiers{grid-template-columns:1fr}}
+  .tier{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px}
+  .tier.pop{border:2px solid var(--accent)}
+  .price{font-size:30px;font-weight:900;margin:8px 0 4px}
+  .tier small{color:var(--muted);font-size:12.5px}
+  .tier ul{margin:14px 0 0 18px;font-size:13.5px;color:#334155;display:flex;flex-direction:column;gap:6px}
+  .paybox{background:#121316;color:#f8fafc;border-radius:18px;padding:24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px}
+  .paybox h3{font-size:18px;margin-bottom:4px}
+  .paybox p{font-size:13px;color:#cbd5e1}
+  footer{text-align:center;color:var(--muted);font-size:12.5px;padding:28px 0 10px}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">ELGEHENI STUDIO · B2B SERVICES</div>
+  <nav class="nav">
+    <a href="../index.html">Asset Hub</a>
+    <a href="../demos/3d-configurator/">3D Configurator</a>
+    <a href="../demos/n8n-bot-simulator/">n8n Simulator</a>
+    <button class="lang" id="langBtn">العربية</button>
+  </nav>
+</header>
+
+<div class="wrap">
+  <div class="eyebrow" id="eye">Fixed-Price 48–72 Hour Engineering Sprints · UTC+2</div>
+  <h1 id="h1">Test a Working Prototype in Your Browser Before You Pay.</h1>
+  <p class="lead" id="lead">We build AI WhatsApp/Telegram booking bots (n8n), lightweight interactive Three.js 3D product viewers, and clean Blender 5.3.1 / Godot 4 technical systems — delivered fast at clear fixed prices.</p>
+  <div class="ctaRow">
+    <a class="btn dark" href="../demos/3d-configurator/" id="b1">Launch 3D Product Viewer →</a>
+    <a class="btn teal" href="../demos/n8n-bot-simulator/" id="b2">Launch n8n Bot Simulator →</a>
+    <a class="btn ghost" href="https://www.cgtrader.com/designers/elgeheni" target="_blank" rel="noopener">CGTrader 3D Store</a>
+  </div>
+
+  <section class="grid">
+    <article class="card">
+      <div>
+        <div class="tag">01 · n8n AI AUTOMATION</div>
+        <h2 id="c1t">WhatsApp &amp; Telegram Booking / Sales Bots</h2>
+        <p id="c1d">24/7 AI assistants for clinics, dental centers, real estate brokers &amp; e-commerce stores — auto-qualifying leads, checking availability, logging to Google Sheets/CRM, and replying instantly.</p>
+      </div>
+      <a href="../demos/n8n-bot-simulator/" id="c1a">Try Interactive 5-Node Simulator →</a>
+    </article>
+
+    <article class="card">
+      <div>
+        <div class="tag">02 · THREE.JS / WEBGL 3D</div>
+        <h2 id="c2t">Interactive 3D Product Configurators (&lt; 5 MB)</h2>
+        <p id="c2d">Fast, mobile-friendly 360° product viewers with color/material swatches, lighting rigs, exploded view, and clean embed code for Shopify, Salla, Zid, or custom sites.</p>
+      </div>
+      <a href="../demos/3d-configurator/" id="c2a">Spin Live 3D Product Demo →</a>
+    </article>
+
+    <article class="card">
+      <div>
+        <div class="tag">03 · BLENDER 5.3.1 HARD-SURFACE</div>
+        <h2 id="c3t">Modular 3D Assets &amp; Product Renders</h2>
+        <p id="c3d">Baked PBR hard-surface props, industrial environments, and 24 FPS showcase MP4s exported cleanly in GLB, FBX &amp; OBJ — including our top-scoring CGTrader hangar kit (6.1 score).</p>
+      </div>
+      <a href="../demos/pack17/" id="c3a">Inspect 3D Hangar Viewer →</a>
+    </article>
+
+    <article class="card">
+      <div>
+        <div class="tag">04 · GODOT 4.3–4.7 SYSTEMS</div>
+        <h2 id="c4t">Drop-In Shaders, Mechanics &amp; Web Demos</h2>
+        <p id="c4d">Clean typed GDScript modules, custom CRT/VHS/PSX shaders, Stalker AI, save systems, and lightweight playable browser demos for indie teams.</p>
+      </div>
+      <a href="../demos/pack05/" id="c4a">Walk Godot 4 Corridor Demo →</a>
+    </article>
+  </section>
+
+  <section class="tiers">
+    <div class="tier">
+      <div class="tag">TIER 0 · RISK-FREE TEST</div>
+      <div class="price">$50</div>
+      <small>24-hour turnaround</small>
+      <ul>
+        <li>1 custom n8n webhook flow</li>
+        <li>OR 1 Godot 4 .gdshader module</li>
+        <li>OR 1 hard-surface 3D prop (GLB/FBX)</li>
+      </ul>
+    </div>
+    <div class="tier pop">
+      <div class="tag">TIER 1 · MOST POPULAR</div>
+      <div class="price">$150</div>
+      <small>48-hour fixed sprint</small>
+      <ul>
+        <li>Full n8n booking / sales bot + Sheets CRM</li>
+        <li>OR custom Three.js 3D product viewer</li>
+        <li>Walkthrough video + 2 adjustment passes</li>
+      </ul>
+    </div>
+    <div class="tier">
+      <div class="tag">TIER 2 · FULL INTEGRATION</div>
+      <div class="price">$300</div>
+      <small>72-hour production build</small>
+      <ul>
+        <li>Multi-step AI agent + CRM + alerts</li>
+        <li>OR full 3D configurator + custom Blender asset</li>
+        <li>Source code + deployment guide</li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="paybox">
+    <div>
+      <h3 id="pt">Accepted Client Payment Rails (Egypt &amp; Global)</h3>
+      <p id="pd">Card Escrow via <b>Upwork Direct Contracts (5% fee)</b> · US Bank Transfer via <b>ACH</b> · MENA Escrow via <b>Mostaql</b> · Egypt Instant via <b>InstaPay EGP (0% FX)</b></p>
+    </div>
+    <a class="btn ghost" href="https://elgeheni.itch.io/" target="_blank" rel="noopener">View Itch.io Storefront</a>
+  </div>
+
+  <footer>© 2026 Elgeheni Studio · Cairo (UTC+2) · Fixed-price sprints, zero fluff.</footer>
+</div>
+
+<script>
+(function(){
+  let ar = false;
+  const t = {
+    en: {
+      btn:'العربية', eye:'Fixed-Price 48–72 Hour Engineering Sprints · UTC+2',
+      h1:'Test a Working Prototype in Your Browser Before You Pay.',
+      lead:'We build AI WhatsApp/Telegram booking bots (n8n), lightweight interactive Three.js 3D product viewers, and clean Blender 5.3.1 / Godot 4 technical systems — delivered fast at clear fixed prices.',
+      b1:'Launch 3D Product Viewer →', b2:'Launch n8n Bot Simulator →',
+      pt:'Accepted Client Payment Rails (Egypt & Global)',
+      pd:'Card Escrow via <b>Upwork Direct Contracts (5% fee)</b> · US Bank Transfer via <b>ACH</b> · MENA Escrow via <b>Mostaql</b> · Egypt Instant via <b>InstaPay EGP (0% FX)</b>'
+    },
+    ar: {
+      btn:'EN', eye:'سبرينتات تنفيذية بسعر ثابت خلال 48–72 ساعة · توقيت القاهرة',
+      h1:'جرّب نموذج عمل حي من موبايلك قبل ما تدفع.',
+      lead:'بنبني بوتات حجز ومبيعات ذكية للواتساب وتيليجرام (n8n)، وعارض منتجات 3D تفاعلي للمتاجر (Three.js)، وأنظمة Blender / Godot 4 بسعر ثابت وتسليم سريع.',
+      b1:'جرّب عارض المنتجات 3D →', b2:'جرّب محاكي بوت n8n →',
+      pt:'طرق الدفع المعتمدة (مصر والعالم)',
+      pd:'ضمان الكارت عبر <b>Upwork Direct Contracts</b> · تحويل بنكي أمريكي <b>US ACH</b> · ضمان عربي عبر <b>مستقل (Mostaql)</b> · داخل مصر فوراً عبر <b>InstaPay (0% عمولة)</b>'
+    }
+  };
+  document.getElementById('langBtn').onclick = ()=>{
+    ar = !ar;
+    const c = ar ? t.ar : t.en;
+    document.documentElement.dir = ar ? 'rtl' : 'ltr';
+    document.getElementById('langBtn').textContent = c.btn;
+    document.getElementById('eye').textContent = c.eye;
+    document.getElementById('h1').textContent = c.h1;
+    document.getElementById('lead').textContent = c.lead;
+    document.getElementById('b1').textContent = c.b1;
+    document.getElementById('b2').textContent = c.b2;
+    document.getElementById('pt').textContent = c.pt;
+    document.getElementById('pd').innerHTML = c.pd;
+  };
+})();
+</script>
+</body>
+</html>

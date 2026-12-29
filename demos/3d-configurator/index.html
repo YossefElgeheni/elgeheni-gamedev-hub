@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Interactive 3D Product Configurator — Elgeheni Studio</title>
+<style>
+  :root{--bg:#f4f3ef;--ink:#121316;--muted:#5d616b;--card:#ffffff;--line:#e3e1da;--accent:#0f172a;--gold:#b45309;}
+  *{box-sizing:border-box;margin:0;padding:0;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+  body{background:var(--bg);color:var(--ink);min-height:100vh;display:flex;flex-direction:column}
+  header{display:flex;justify-content:space-between;align-items:center;padding:16px 28px;border-bottom:1px solid var(--line);background:#fff;flex-wrap:wrap;gap:12px}
+  .brand{font-weight:900;font-size:15px;letter-spacing:-0.01em;display:flex;align-items:center;gap:10px}
+  .dot{width:10px;height:10px;border-radius:50%;background:var(--gold);display:inline-block}
+  .nav a{color:var(--muted);text-decoration:none;font-size:13px;font-weight:600;margin-left:18px}
+  .nav a:hover{color:var(--ink)}
+  main{flex:1;display:grid;grid-template-columns:1fr 340px;max-width:1320px;width:100%;margin:0 auto;padding:24px;gap:24px}
+  @media(max-width:900px){main{grid-template-columns:1fr;padding:16px}}
+  .stage{position:relative;background:radial-gradient(circle at 50% 42%,#ffffff 0%,#e9e6de 75%,#dcd7cc 100%);border:1px solid var(--line);border-radius:20px;overflow:hidden;min-height:500px;box-shadow:0 20px 60px rgba(15,23,42,0.06)}
+  canvas#view{width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+  canvas#view:active{cursor:grabbing}
+  .badge{position:absolute;top:16px;left:16px;background:rgba(255,255,255,0.9);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:11.5px;font-weight:700;color:var(--muted);letter-spacing:0.03em}
+  .hint{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);background:rgba(18,19,22,0.78);color:#fff;padding:6px 14px;border-radius:999px;font-size:12px;font-weight:500;white-space:nowrap}
+  aside{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:20px;height:fit-content}
+  .eyebrow{font-size:11px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;color:var(--gold)}
+  h1{font-size:24px;font-weight:900;letter-spacing:-0.025em;line-height:1.15;margin-top:4px}
+  .desc{font-size:13.5px;color:var(--muted);line-height:1.55}
+  .lbl{font-size:11.5px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+  .swatches{display:flex;gap:10px}
+  .sw{width:38px;height:38px;border-radius:50%;border:2px solid transparent;cursor:pointer;box-shadow:inset 0 0 0 2px rgba(255,255,255,0.6),0 2px 8px rgba(0,0,0,0.12);transition:transform .12s}
+  .sw:hover{transform:scale(1.08)}
+  .sw.active{border-color:var(--ink)}
+  .row{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{flex:1;min-width:90px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:#faf9f6;color:var(--ink);font-size:12.5px;font-weight:700;cursor:pointer;transition:.12s}
+  .chip.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .toggle{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#faf9f6;font-size:13px;font-weight:600;cursor:pointer}
+  .specs{border-top:1px solid var(--line);padding-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:12px}
+  .specs b{display:block;font-size:13.5px;color:var(--ink)}
+  .specs span{color:var(--muted)}
+  .cta{display:block;text-align:center;background:var(--accent);color:#fff;text-decoration:none;font-weight:800;font-size:14px;padding:13px;border-radius:12px}
+  .cta:hover{opacity:.92}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><span class="dot"></span> ELGEHENI STUDIO · 3D PRODUCT VIEWER</div>
+  <nav class="nav">
+    <a href="../../services/">← All Services</a>
+    <a href="../n8n-bot-simulator/">n8n Bot Demo</a>
+    <a href="../../index.html">Hub</a>
+  </nav>
+</header>
+
+<main>
+  <section class="stage">
+    <canvas id="view"></canvas>
+    <div class="badge" id="modeBadge">360° STUDIO PREVIEW · &lt;100 KB CORE</div>
+    <div class="hint">Drag to rotate · Scroll to zoom · Touch supported</div>
+  </section>
+
+  <aside>
+    <div>
+      <div class="eyebrow">Live B2B Prototype</div>
+      <h1>AURA S1 Studio Speaker</h1>
+      <p class="desc">Lightweight Three.js / WebGL product viewer template for e-commerce brands (Shopify, Salla, Zid, custom web). Swap in your client's GLB/FBX model in under 20 minutes.</p>
+    </div>
+
+    <div>
+      <div class="lbl">Finish / Material Swatch</div>
+      <div class="swatches" id="swatches">
+        <button class="sw active" data-color="#1e2229" data-accent="#d97706" title="Obsidian Brass" style="background:linear-gradient(135deg,#1e2229 60%,#d97706 60%)"></button>
+        <button class="sw" data-color="#d6d2c4" data-accent="#334155" title="Sandstone Slate" style="background:linear-gradient(135deg,#d6d2c4 60%,#334155 60%)"></button>
+        <button class="sw" data-color="#1f3a34" data-accent="#cbd5e1" title="Forest Brushed" style="background:linear-gradient(135deg,#1f3a34 60%,#cbd5e1 60%)"></button>
+        <button class="sw" data-color="#6b2c2c" data-accent="#e7c27d" title="Burgundy Gold" style="background:linear-gradient(135deg,#6b2c2c 60%,#e7c27d 60%)"></button>
+      </div>
+    </div>
+
+    <div>
+      <div class="lbl">Studio Lighting Rig</div>
+      <div class="row" id="lights">
+        <button class="chip active" data-rig="day">Daylight</button>
+        <button class="chip" data-rig="warm">Warm</button>
+        <button class="chip" data-rig="dramatic">Dramatic</button>
+      </div>
+    </div>
+
+    <div class="row" style="flex-direction:column">
+      <label class="toggle"><span>Exploded Inspection View</span><input type="checkbox" id="explodeBtn" /></label>
+      <label class="toggle"><span>Wireframe Topology</span><input type="checkbox" id="wireBtn" /></label>
+      <label class="toggle"><span>Auto-Rotate Turntable</span><input type="checkbox" id="autoBtn" checked /></label>
+    </div>
+
+    <div class="specs">
+      <div><b>&lt; 2 MB</b><span>Typical GLB budget</span></div>
+      <div><b>48–72h</b><span>Custom client delivery</span></div>
+      <div><b>60 FPS</b><span>Desktop &amp; Mobile</span></div>
+      <div><b>$150–$300</b><span>Fixed-price sprint</span></div>
+    </div>
+
+    <a class="cta" href="../../services/">Request This Viewer for Your Product →</a>
+  </aside>
+</main>
+
+<script>
+// Self-contained zero-dependency 3D studio product renderer (works offline, on every phone & headless browser)
+(function(){
+  const canvas = document.getElementById('view');
+  const ctx = canvas.getContext('2d');
+  let W = 800, H = 560, yaw = -0.58, pitch = 0.32, zoom = 1.0, dragging = false, lx = 0, ly = 0;
+  let autoRotate = true, explode = 0, explodeTarget = 0, wireframe = false;
+  let bodyColor = '#1e2229', accentColor = '#d97706', rig = 'day';
+
+  function resize(){
+    const rect = canvas.parentElement.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = Math.max(320, rect.width); H = Math.max(380, rect.height);
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  resize(); window.addEventListener('resize', resize);
+
+  function hexRgb(h){ const n = parseInt(h.slice(1),16); return [(n>>16)&255,(n>>8)&255,n&255]; }
+  function shade(hex, k, spec){
+    const [r,g,b] = hexRgb(hex);
+    const rr = Math.min(255, Math.max(0, Math.round(r*k + spec*255)));
+    const gg = Math.min(255, Math.max(0, Math.round(g*k + spec*255)));
+    const bb = Math.min(255, Math.max(0, Math.round(b*k + spec*255)));
+    return `rgb(${rr},${gg},${bb})`;
+  }
+
+  function buildBox(cx,cy,cz,sx,sy,sz,color,partId){
+    const hx=sx/2, hy=sy/2, hz=sz/2;
+    const v = [
+      [cx-hx,cy-hy,cz-hz],[cx+hx,cy-hy,cz-hz],[cx+hx,cy+hy,cz-hz],[cx-hx,cy+hy,cz-hz],
+      [cx-hx,cy-hy,cz+hz],[cx+hx,cy-hy,cz+hz],[cx+hx,cy+hy,cz+hz],[cx-hx,cy+hy,cz+hz]
+    ];
+    const f = [
+      [0,1,2,3],[4,5,6,7],[0,1,5,4],[2,3,7,6],[1,2,6,5],[0,3,7,4]
+    ];
+    return f.map(idx => ({ pts: idx.map(i=>v[i]), color, partId }));
+  }
+
+  function buildCyl(cx,cy,cz,r,len,segs,axis,color,partId){
+    const polys = [];
+    const h = len/2;
+    for(let i=0;i<segs;i++){
+      const a0 = i/segs*Math.PI*2, a1 = (i+1)/segs*Math.PI*2;
+      const p0 = Math.cos(a0)*r, q0 = Math.sin(a0)*r;
+      const p1 = Math.cos(a1)*r, q1 = Math.sin(a1)*r;
+      if(axis==='z'){
+        polys.push({pts:[[cx+p0,cy+q0,cz-h],[cx+p1,cy+q1,cz-h],[cx+p1,cy+q1,cz+h],[cx+p0,cy+q0,cz+h]],color,partId});
+      } else {
+        polys.push({pts:[[cx+p0,cy-h,cz+q0],[cx+p1,cy-h,cz+q1],[cx+p1,cy+h,cz+q1],[cx+p0,cy+h,cz+q0]],color,partId});
+      }
+    }
+    const cap0=[], cap1=[];
+    for(let i=0;i<segs;i++){
+      const a = i/segs*Math.PI*2, p=Math.cos(a)*r, q=Math.sin(a)*r;
+      if(axis==='z'){ cap0.push([cx+p,cy+q,cz-h]); cap1.push([cx+p,cy+q,cz+h]); }
+      else { cap0.push([cx+p,cy-h,cz+q]); cap1.push([cx+p,cy+h,cz+q]); }
+    }
+    polys.push({pts:cap0,color,partId},{pts:cap1,color,partId});
+    return polys;
+  }
+
+  function rot(p){
+    const cy=Math.cos(yaw), sy=Math.sin(yaw), cp=Math.cos(pitch), sp=Math.sin(pitch);
+    const x1 = p[0]*cy - p[2]*sy;
+    const z1 = p[0]*sy + p[2]*cy;
+    const y2 = p[1]*cp - z1*sp;
+    const z2 = p[1]*sp + z1*cp;
+    return [x1, y2, z2];
+  }
+
+  function render(){
+    explode += (explodeTarget - explode) * 0.1;
+    if(autoRotate && !dragging) yaw += 0.008;
+
+    const rigCfg = {
+      day:      { bg0:'#ffffff', bg1:'#e7e4dc', lx:0.45, ly:0.7, lz:0.65, amb:0.34, spec:0.26 },
+      warm:     { bg0:'#fff4e0', bg1:'#d8c3a5', lx:0.7,  ly:0.55,lz:0.45, amb:0.28, spec:0.32 },
+      dramatic: { bg0:'#262d3d', bg1:'#0c0f16', lx:0.8,  ly:0.8, lz:0.3,  amb:0.16, spec:0.42 },
+    }[rig];
+
+    const grad = ctx.createRadialGradient(W*0.5,H*0.42,30,W*0.5,H*0.5,Math.max(W,H)*0.68);
+    grad.addColorStop(0,rigCfg.bg0); grad.addColorStop(1,rigCfg.bg1);
+    ctx.fillStyle = grad; ctx.fillRect(0,0,W,H);
+
+    // Soft studio floor shadow
+    const sh = ctx.createRadialGradient(W/2,H*0.72,10,W/2,H*0.72,140*zoom);
+    sh.addColorStop(0, rig==='dramatic'?'rgba(0,0,0,0.6)':'rgba(15,23,42,0.22)');
+    sh.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle = sh;
+    ctx.beginPath(); ctx.ellipse(W/2,H*0.72,155*zoom,42*zoom,0,0,Math.PI*2); ctx.fill();
+
+    // Product geometry (exploded offsets driven by explode 0..1)
+    const eo = explode * 42;
+    const polys = [
+      ...buildBox(0,0,0,150,185,96,bodyColor,0),
+      ...buildBox(0,96+eo*0.35,0,126,12,80,accentColor,1),
+      ...buildCyl(0,104+eo*0.7,0,18,6,18,'y','#2a2f3a',2),
+      ...buildCyl(-46,104+eo*0.7,0,11,5,14,'y',accentColor,2),
+      ...buildCyl(46,104+eo*0.7,0,11,5,14,'y',accentColor,2),
+      // Front acoustic bezel + woofer + tweeter
+      ...buildBox(0,0,50+eo*0.55,134,168,8,'#111318',3),
+      ...buildCyl(0,-22,55+eo*0.95,42,10,24,'z',accentColor,4),
+      ...buildCyl(0,-22,58+eo*1.25,31,12,22,'z','#161920',4),
+      ...buildCyl(0,-22,62+eo*1.45,14,9,18,'z','#343a46',4),
+      ...buildCyl(0,48,55+eo*0.95,18,8,18,'z',accentColor,5),
+      ...buildCyl(0,48,58+eo*1.25,11,9,16,'z','#161920',5),
+      // Top brass rotary dial
+      ...buildCyl(0,-98-eo*0.65,0,26,16,22,'y',accentColor,6),
+      ...buildCyl(0,-107-eo*0.85,0,19,4,20,'y',bodyColor,6),
+      // Rear bass port & plate
+      ...buildBox(0,12,-51-eo*0.75,112,130,6,'#0f1217',7),
+      ...buildCyl(0,-16,-56-eo*1.05,22,12,18,'z',accentColor,7),
+    ];
+
+    const lLen = Math.hypot(rigCfg.lx,rigCfg.ly,rigCfg.lz);
+    const ldir = [rigCfg.lx/lLen, rigCfg.ly/lLen, rigCfg.lz/lLen];
+    const dist = 540 / zoom;
+    const fov = 480;
+
+    const draw = [];
+    for(const poly of polys){
+      const rp = poly.pts.map(rot);
+      const avgZ = rp.reduce((s,p)=>s+p[2],0)/rp.length;
+      const a = [rp[1][0]-rp[0][0], rp[1][1]-rp[0][1], rp[1][2]-rp[0][2]];
+      const b = [rp[2][0]-rp[0][0], rp[2][1]-rp[0][1], rp[2][2]-rp[0][2]];
+      let nx = a[1]*b[2]-a[2]*b[1], ny = a[2]*b[0]-a[0]*b[2], nz = a[0]*b[1]-a[1]*b[0];
+      const nl = Math.hypot(nx,ny,nz) || 1;
+      nx/=nl; ny/=nl; nz/=nl;
+      if(nz < 0){ nx=-nx; ny=-ny; nz=-nz; }
+      const diff = Math.max(0, nx*ldir[0] - ny*ldir[1] + nz*ldir[2]);
+      const spec = Math.pow(Math.max(0, nz*0.7 + diff*0.3), 10) * rigCfg.spec;
+      const k = rigCfg.amb + diff * 0.78;
+      const proj = rp.map(p => {
+        const sc = fov / (dist - p[2]);
+        return [W/2 + p[0]*sc, H*0.49 - p[1]*sc];
+      });
+      draw.push({ proj, z: avgZ, fill: shade(poly.color, k, spec) });
+    }
+    draw.sort((a,b)=>a.z - b.z);
+
+    for(const d of draw){
+      ctx.beginPath();
+      d.proj.forEach((p,i)=> i===0 ? ctx.moveTo(p[0],p[1]) : ctx.lineTo(p[0],p[1]));
+      ctx.closePath();
+      if(!wireframe){
+        ctx.fillStyle = d.fill;
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(0,0,0,0.08)';
+        ctx.lineWidth = 0.6;
+        ctx.stroke();
+      } else {
+        ctx.strokeStyle = accentColor;
+        ctx.lineWidth = 1.1;
+        ctx.stroke();
+      }
+    }
+    requestAnimationFrame(render);
+  }
+  requestAnimationFrame(render);
+
+  // Controls
+  canvas.addEventListener('pointerdown', e=>{ dragging=true; lx=e.clientX; ly=e.clientY; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener('pointermove', e=>{
+    if(!dragging) return;
+    yaw += (e.clientX - lx) * 0.01;
+    pitch = Math.max(-0.9, Math.min(0.95, pitch + (e.clientY - ly) * 0.008));
+    lx = e.clientX; ly = e.clientY;
+  });
+  canvas.addEventListener('pointerup', ()=> dragging=false);
+  canvas.addEventListener('wheel', e=>{ e.preventDefault(); zoom = Math.max(0.65, Math.min(1.65, zoom - e.deltaY*0.0008)); }, {passive:false});
+
+  document.querySelectorAll('#swatches .sw').forEach(btn=>{
+    btn.onclick = ()=>{
+      document.querySelectorAll('#swatches .sw').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      bodyColor = btn.dataset.color; accentColor = btn.dataset.accent;
+    };
+  });
+  document.querySelectorAll('#lights .chip').forEach(btn=>{
+    btn.onclick = ()=>{
+      document.querySelectorAll('#lights .chip').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      rig = btn.dataset.rig;
+    };
+  });
+  document.getElementById('explodeBtn').onchange = e=> explodeTarget = e.target.checked ? 1 : 0;
+  document.getElementById('wireBtn').onchange = e=> wireframe = e.target.checked;
+  document.getElementById('autoBtn').onchange = e=> autoRotate = e.target.checked;
+})();
+</script>
+</body>
+</html>
