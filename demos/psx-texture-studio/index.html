@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PSX Texture & Normal Map Studio (Free Web Edition)</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#080c15;color:#f8fafc;font-family:system-ui,-apple-system,Segoe UI,sans-serif;overflow:hidden}
+.app{display:grid;grid-template-columns:285px 1fr 270px;height:100%}
+.panel{background:#0d1322;padding:14px;display:flex;flex-direction:column;gap:10px;overflow-y:auto;border-right:1px solid #1e293b}
+.panel.r{border-right:none;border-left:1px solid #1e293b}
+.badge{display:inline-block;background:#10b981;color:#071318;font-weight:900;font-size:10.5px;padding:3px 9px;border-radius:999px;width:fit-content}
+h1{font-size:16px;line-height:1.2}
+.ctrl{background:#111827;border:1px solid #1e293b;border-radius:8px;padding:9px 10px}
+.ctrl label{display:flex;justify-content:space-between;font-size:11.5px;color:#cbd5e1;font-weight:700;margin-bottom:5px}
+.ctrl select,.ctrl input[type=range]{width:100%;accent-color:#38bdf8}
+.ctrl select{background:#090d16;color:#f8fafc;border:1px solid #334155;padding:5px;border-radius:5px;font-size:12px}
+.btn{background:#0284c7;color:#fff;border:none;padding:9px 12px;border-radius:7px;font-size:12px;font-weight:800;cursor:pointer;text-align:center;text-decoration:none;display:block}
+.btn:hover{background:#0369a1}
+.btn.gold{background:#f59e0b;color:#090d16}
+.btn.sec{background:#1e293b;border:1px solid #334155;color:#e2e8f0}
+.stage{display:flex;flex-direction:column;background:#05080f;overflow:hidden}
+.tabs{display:flex;gap:8px;padding:10px 14px;background:#0b101d;border-bottom:1px solid #1e293b;align-items:center;justify-content:space-between}
+.previews{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:16px;align-items:center;justify-items:center;overflow:hidden}
+.pbox{display:flex;flex-direction:column;align-items:center;gap:8px;background:#0c1220;border:1px solid #1e293b;border-radius:12px;padding:12px;width:100%;height:100%;justify-content:center}
+.pbox span{font-size:11px;font-weight:800;color:#94a3b8;letter-spacing:.06em}
+canvas{image-rendering:pixelated;width:210px;height:210px;border:1px solid #334155;background:#000;border-radius:4px}
+.presets{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.pbtn{background:#111827;border:1px solid #334155;color:#cbd5e1;padding:6px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer}
+.pbtn:hover{border-color:#38bdf8;color:#fff}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="panel">
+    <span class="badge">FREE WEB EDITION • CC0 OUTPUT</span>
+    <h1>PSX Texture, Dither &amp; Normal Studio</h1>
+    <div class="ctrl">
+      <label>Load Image (PNG / JPG)</label>
+      <input type="file" id="fileIn" accept="image/*"  style="font-size:11px;width:100%">
+      <div style="margin-top:7px;font-size:10.5px;color:#94a3b8">Or generate procedural PSX base:</div>
+      <div class="presets" style="margin-top:5px">
+        <button class="pbtn" onclick="genPreset('rust')">Rust Metal</button>
+        <button class="pbtn" onclick="genPreset('brick')">90s Brick</button>
+        <button class="pbtn" onclick="genPreset('tile')">Clinic Tile</button>
+        <button class="pbtn" onclick="genPreset('asphalt')">Wet Asphalt</button>
+      </div>
+    </div>
+    <div class="ctrl">
+      <label>Target Resolution <b id="resVal">128×128</b></label>
+      <select id="resSel">
+        <option value="64">64 × 64 (Ultra Retro PS1)</option>
+        <option value="128" selected>128 × 128 (Standard PS1)</option>
+        <option value="256">256 × 256 (Dreamcast / N64)</option>
+      </select>
+    </div>
+    <div class="ctrl">
+      <label>Color Depth (Bits/Ch) <b id="bitVal">5-bit (PS1 15-bit)</b></label>
+      <input type="range" id="bitRng" min="2" max="6" value="5">
+    </div>
+    <div class="ctrl">
+      <label>Bayer 4×4 Dither Strength <b id="ditVal">65%</b></label>
+      <input type="range" id="ditRng" min="0" max="100" value="65">
+    </div>
+    <div class="ctrl">
+      <label>Seamless Edge Tiling Blend <b id="tileVal">20%</b></label>
+      <input type="range" id="tileRng" min="0" max="45" value="20">
+    </div>
+    <div class="ctrl">
+      <label>OpenGL Normal Map Strength <b id="nrmVal">2.4</b></label>
+      <input type="range" id="nrmRng" min="5" max="60" value="24">
+    </div>
+  </div>
+
+  <div class="stage">
+    <div class="tabs">
+      <div style="font-size:12px;font-weight:800;color:#38bdf8">REAL-TIME PS1 QUANTIZER + SOBEL OPENGL NORMAL GENERATOR</div>
+      <label style="font-size:11.5px;color:#cbd5e1;cursor:pointer"><input type="checkbox" id="tile3x3"> Show 3×3 Seamless Preview</label>
+    </div>
+    <div class="previews">
+      <div class="pbox"><span>QUANTIZED PSX DIFFUSE</span><canvas id="cDiff" width="128" height="128"></canvas></div>
+      <div class="pbox"><span>SOBEL OPENGL NORMAL MAP</span><canvas id="cNorm" width="128" height="128"></canvas></div>
+    </div>
+  </div>
+
+  <div class="panel r">
+    <h1 style="font-size:14.5px">Export Engine-Ready PNGs</h1>
+    <p style="font-size:11.5px;color:#94a3b8;line-height:1.45">100% CC0 output—ready for Godot 4, Unity, Unreal &amp; Blender (use Nearest / Closest filter).</p>
+    <button class="btn" id="dlDiff">⬇ Download PSX Diffuse (.PNG)</button>
+    <button class="btn sec" id="dlNorm">⬇ Download Normal Map (.PNG)</button>
+    
+    <div class="ctrl" style="border-color:#f59e0b;margin-top:auto">
+      <label style="color:#fbbf24">NEED BATCH EXPORT + 150 TEXTURES?</label>
+      <p style="font-size:11px;color:#cbd5e1;line-height:1.45;margin-bottom:8px">Unlock the <b>Pro Offline Batch Edition ($1.99)</b> below to process unlimited folders at once—or grab our <b>9-Pack 128-Model PSX Mega Bundle ($9.99)</b>!</p>
+      <a class="btn gold" href="https://itch.io/s/247578" target="_blank">★ 9-Pack PSX Mega Bundle ($9.99)</a>
+      <a class="btn sec" style="margin-top:6px" href="https://elgeheni.itch.io/psx-150-seamless-textures" target="_blank">150 Ready PSX Textures ($0.99)</a>
+    </div>
+  </div>
+</div>
+<script>
+const BAYER = [[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]];
+const cDiff = document.getElementById('cDiff'), cNorm = document.getElementById('cNorm');
+const srcCanvas = document.createElement('canvas');
+let curName = 'psx_texture';
+
+function genPreset(kind) {
+  curName = 'psx_' + kind;
+  srcCanvas.width = 256; srcCanvas.height = 256;
+  const x = srcCanvas.getContext('2d');
+  const id = x.createImageData(256, 256), d = id.data;
+  for (let y=0;y<256;y++) for (let i=0;i<256;i++) {
+    const k = (y*256+i)*4;
+    const n = (Math.sin(i*0.17)*Math.cos(y*0.19) + Math.random()*0.75);
+    if (kind === 'rust') {
+      d[k] = 95 + n*55; d[k+1] = 52 + n*28; d[k+2] = 36 + n*18;
+    } else if (kind === 'brick') {
+      const row = Math.floor(y/32), mortar = (y%32 < 3) || ((i + (row%2)*32)%64 < 3);
+      d[k] = mortar ? 85 : 135 + n*32; d[k+1] = mortar ? 82 : 52 + n*18; d[k+2] = mortar ? 78 : 44 + n*16;
+    } else if (kind === 'tile') {
+      const grouts = (i%64 < 3) || (y%64 < 3), chk = ((Math.floor(i/64)+Math.floor(y/64))%2)===0;
+      const base = grouts ? 45 : (chk ? 155 : 112);
+      d[k] = base + n*16; d[k+1] = base + 12 + n*16; d[k+2] = base + 8 + n*16;
+    } else {
+      d[k] = 52 + n*24; d[k+1] = 55 + n*24; d[k+2] = 62 + n*26;
+    }
+    d[k+3] = 255;
+  }
+  x.putImageData(id, 0, 0);
+  processCurrent();
+}
+
+function processImageCanvas(inCanvas) {
+  const N = parseInt(document.getElementById('resSel').value, 10);
+  const bits = parseInt(document.getElementById('bitRng').value, 10);
+  const ditherAmt = parseInt(document.getElementById('ditRng').value, 10) / 100;
+  const blendPct = parseInt(document.getElementById('tileRng').value, 10) / 100;
+  const nrmStr = parseInt(document.getElementById('nrmRng').value, 10) / 10;
+  const show3 = document.getElementById('tile3x3').checked;
+
+  document.getElementById('resVal').textContent = N + '×' + N;
+  document.getElementById('bitVal').textContent = bits + '-bit (' + Math.pow(2, bits) + ' lvls)';
+  document.getElementById('ditVal').textContent = Math.round(ditherAmt*100) + '%';
+  document.getElementById('tileVal').textContent = Math.round(blendPct*100) + '%';
+  document.getElementById('nrmVal').textContent = nrmStr.toFixed(1);
+
+  const tmp = document.createElement('canvas'); tmp.width = N; tmp.height = N;
+  const tctx = tmp.getContext('2d');
+  tctx.drawImage(inCanvas, 0, 0, N, N);
+  const src = tctx.getImageData(0, 0, N, N).data;
+  const work = new Float32Array(src.length);
+  for (let i=0;i<src.length;i++) work[i] = src[i];
+
+  // Seamless edge wrap blend
+  const bw = Math.floor(N * blendPct);
+  if (bw > 0) {
+    for (let y=0;y<N;y++) for (let x=0;x<bw;x++) {
+      const a = x / bw;
+      const i1 = (y*N + x)*4, i2 = (y*N + (N - 1 - x))*4;
+      for (let c=0;c<3;c++) {
+        const m = (work[i1+c] + work[i2+c])*0.5;
+        work[i1+c] = m*(1-a) + work[i1+c]*a;
+        work[i2+c] = m*(1-a) + work[i2+c]*a;
+      }
+    }
+    for (let x=0;x<N;x++) for (let y=0;y<bw;y++) {
+      const a = y / bw;
+      const i1 = (y*N + x)*4, i2 = ((N - 1 - y)*N + x)*4;
+      for (let c=0;c<3;c++) {
+        const m = (work[i1+c] + work[i2+c])*0.5;
+        work[i1+c] = m*(1-a) + work[i1+c]*a;
+        work[i2+c] = m*(1-a) + work[i2+c]*a;
+      }
+    }
+  }
+
+  const levels = Math.pow(2, bits) - 1;
+  const step = 255 / levels;
+  const outD = tctx.createImageData(N, N);
+  const gray = new Float32Array(N * N);
+
+  for (let y=0;y<N;y++) for (let x=0;x<N;x++) {
+    const idx = (y*N + x)*4;
+    const b = ((BAYER[y&3][x&3] / 16) - 0.5) * step * ditherAmt;
+    for (let c=0;c<3;c++) {
+      const v = Math.max(0, Math.min(255, work[idx+c] + b));
+      outD.data[idx+c] = Math.round(Math.round(v / step) * step);
+    }
+    outD.data[idx+3] = 255;
+    gray[y*N+x] = (outD.data[idx]*0.299 + outD.data[idx+1]*0.587 + outD.data[idx+2]*0.114) / 255;
+  }
+
+  // Sobel OpenGL Normal Map (seamless wrap!)
+  const outN = tctx.createImageData(N, N);
+  const at = (x, y) => gray[((y+N)%N)*N + ((x+N)%N)];
+  for (let y=0;y<N;y++) for (let x=0;x<N;x++) {
+    const gx = (at(x+1,y-1)+2*at(x+1,y)+at(x+1,y+1)) - (at(x-1,y-1)+2*at(x-1,y)+at(x-1,y+1));
+    const gy = (at(x-1,y+1)+2*at(x,y+1)+at(x+1,y+1)) - (at(x-1,y-1)+2*at(x,y-1)+at(x+1,y-1));
+    let nx = -gx * nrmStr, ny = gy * nrmStr, nz = 1.0;
+    const l = Math.hypot(nx, ny, nz); nx/=l; ny/=l; nz/=l;
+    const idx = (y*N + x)*4;
+    outN.data[idx]   = Math.round((nx*0.5+0.5)*255);
+    outN.data[idx+1] = Math.round((ny*0.5+0.5)*255);
+    outN.data[idx+2] = Math.round((nz*0.5+0.5)*255);
+    outN.data[idx+3] = 255;
+  }
+
+  const dRaw = document.createElement('canvas'); dRaw.width = N; dRaw.height = N;
+  dRaw.getContext('2d').putImageData(outD, 0, 0);
+  const nRaw = document.createElement('canvas'); nRaw.width = N; nRaw.height = N;
+  nRaw.getContext('2d').putImageData(outN, 0, 0);
+
+  const mul = show3 ? 3 : 1;
+  cDiff.width = N*mul; cDiff.height = N*mul;
+  cNorm.width = N*mul; cNorm.height = N*mul;
+  const cd = cDiff.getContext('2d'), cn = cNorm.getContext('2d');
+  for (let ty=0;ty<mul;ty++) for (let tx=0;tx<mul;tx++) {
+    cd.drawImage(dRaw, tx*N, ty*N);
+    cn.drawImage(nRaw, tx*N, ty*N);
+  }
+  return { dRaw, nRaw };
+}
+
+let latest = null;
+function processCurrent() { latest = processImageCanvas(srcCanvas); }
+
+['resSel','bitRng','ditRng','tileRng','nrmRng','tile3x3'].forEach(id => {
+  document.getElementById(id).addEventListener('input', processCurrent);
+});
+
+let loadedFiles = [];
+document.getElementById('fileIn').addEventListener('change', e => {
+  loadedFiles = Array.from(e.target.files || []);
+  if (!loadedFiles.length) return;
+  const f = loadedFiles[0];
+  curName = f.name.replace(/\.[^.]+$/, '');
+  const im = new Image();
+  im.onload = () => {
+    srcCanvas.width = im.width; srcCanvas.height = im.height;
+    srcCanvas.getContext('2d').drawImage(im, 0, 0);
+    processCurrent();
+  };
+  im.src = URL.createObjectURL(f);
+});
+
+function dlCanvas(cv, name) {
+  const a = document.createElement('a');
+  a.download = name;
+  a.href = cv.toDataURL('image/png');
+  a.click();
+}
+document.getElementById('dlDiff').onclick = () => latest && dlCanvas(latest.dRaw, curName + '_psx.png');
+document.getElementById('dlNorm').onclick = () => latest && dlCanvas(latest.nRaw, curName + '_psx_normal.png');
+
+const batchBtn = document.getElementById('batchBtn');
+if (batchBtn) {
+  batchBtn.onclick = async () => {
+    if (!loadedFiles.length) { alert('Select multiple image files first!'); return; }
+    for (const f of loadedFiles) {
+      await new Promise(res => {
+        const im = new Image();
+        im.onload = () => {
+          const c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
+          c.getContext('2d').drawImage(im, 0, 0);
+          const r = processImageCanvas(c);
+          const base = f.name.replace(/\.[^.]+$/, '');
+          dlCanvas(r.dRaw, base + '_psx.png');
+          setTimeout(() => { dlCanvas(r.nRaw, base + '_psx_normal.png'); setTimeout(res, 180); }, 180);
+        };
+        im.src = URL.createObjectURL(f);
+      });
+    }
+  };
+}
+
+genPreset('brick');
+</script>
+</body>
+</html>

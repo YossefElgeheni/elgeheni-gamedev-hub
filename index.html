@@ -3,32 +3,34 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Free CC0 Game Dev Assets, Godot 4 Shaders, PSX Textures &amp; SFX — elgeheni</title>
-<meta name="description" content="Try 4 live interactive browser demos for CC0 1.0 indie game assets: 150 seamless PSX 3D textures + normal maps, 25 Godot 4 shaders, PSX horror HUD, 200 synthesized SFX, and a free freelance rate calculator.">
-<meta property="og:title" content="elgeheni GameDev Hub — Live CC0 Demos, PSX Textures, Godot 4 Shaders &amp; SFX">
-<meta property="og:description" content="Official Winter Sale 2026 (50% Off): $0.99 PSX Textures, $2.49 UI/SFX Packs, $2.99 Godot 4 Shaders, or ALL 4 Packs for $5.99 (Save 66%).">
+<title>Elgeheni Studio — Godot 4 PSX Horror Kit, 3D Models, Pixel Icons &amp; Audio</title>
+<meta name="description" content="Explore 20 CC0 No-AI indie gamedev releases by Elgeheni Studio: Godot 4 PSX Horror Starter Kit v2.0 ($14.99 / $9.99 Early Bird), All-In-One 13-Pack Studio Pass ($24.99), 600 Pixel-Art RPG Icons, 16x16 Dungeon Tileset &amp; PUMP 4 v2.0.">
+<meta property="og:title" content="Elgeheni Studio — Godot 4 PSX Kits, 3D Models &amp; Pixel Art">
+<meta property="og:description" content="Play the live Godot 4 PSX horror corridor demo in browser, grab the $9.99 Early-Bird Kit v2.0, or unlock all 13 studio packs for $24.99.">
 <meta property="og:type" content="website">
 <style>
-  :root{--bg:#090d16;--panel:#111827;--border:#1f2937;--text:#f8fafc;--muted:#94a3b8;--sky:#38bdf8;--gold:#fbbf24;--green:#10b981;--red:#fb7185;}
+  :root{--bg:#090d16;--panel:#111827;--border:#1f2937;--text:#f8fafc;--muted:#94a3b8;--sky:#38bdf8;--gold:#fbbf24;--green:#10b981;--red:#ef4444;}
   *{box-sizing:border-box;margin:0;padding:0;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;}
   body{background:var(--bg);color:var(--text);line-height:1.55;min-height:100vh;}
-  .wrap{max-width:1040px;margin:0 auto;padding:34px 18px 56px;}
+  .wrap{max-width:1080px;margin:0 auto;padding:34px 18px 56px;}
   .banner{display:inline-flex;align-items:center;gap:8px;background:rgba(251,191,36,.14);border:1px solid rgba(251,191,36,.45);color:var(--gold);padding:5px 14px;border-radius:999px;font-size:12px;font-weight:800;margin-bottom:14px;}
-  header{text-align:center;padding:12px 0 32px;}
-  h1{font-size:clamp(28px,4.6vw,44px);font-weight:900;letter-spacing:-.025em;line-height:1.12;margin-bottom:12px;}
+  header{text-align:center;padding:10px 0 30px;}
+  h1{font-size:clamp(28px,4.5vw,44px);font-weight:900;letter-spacing:-.025em;line-height:1.12;margin-bottom:12px;}
   h1 span{color:var(--sky);}
-  .sub{max-width:690px;margin:0 auto 22px;color:var(--muted);font-size:16px;}
+  .sub{max-width:760px;margin:0 auto 22px;color:var(--muted);font-size:16px;}
   .ctaRow{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;}
-  .btn{display:inline-block;padding:12px 22px;border-radius:11px;font-weight:800;text-decoration:none;font-size:14px;transition:transform .08s,filter .12s;}
-  .btn:hover{filter:brightness(1.1);transform:translateY(-1px);}
+  .btn{display:inline-block;padding:12px 22px;border-radius:11px;font-weight:800;text-decoration:none;font-size:14px;}
   .btn.gold{background:var(--gold);color:#171204;}
+  .btn.red{background:var(--red);color:#fff;}
   .btn.green{background:var(--green);color:#042416;}
   .btn.ghost{background:var(--panel);color:var(--text);border:1px solid var(--border);}
-  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:16px;}
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:14px;}
   @media(max-width:740px){.grid{grid-template-columns:1fr;}}
   .card{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:20px;display:flex;flex-direction:column;justify-content:space-between;gap:14px;}
-  .card.hot{border-color:rgba(251,191,36,.55);box-shadow:0 0 28px rgba(251,191,36,.08);}
+  .card.hot{border-color:rgba(239,68,68,.65);box-shadow:0 0 28px rgba(239,68,68,.12);}
+  .card.goldb{border-color:rgba(251,191,36,.55);}
   .tag{display:inline-block;font-size:11px;font-weight:800;padding:3px 9px;border-radius:6px;margin-bottom:8px;letter-spacing:.03em;}
+  .tag.red{background:rgba(239,68,68,.2);color:#fca5a5;}
   .tag.gold{background:rgba(251,191,36,.18);color:var(--gold);}
   .tag.sky{background:rgba(56,189,248,.16);color:var(--sky);}
   .tag.green{background:rgba(16,185,129,.16);color:var(--green);}
@@ -37,8 +39,9 @@
   .actions{display:flex;flex-wrap:wrap;gap:8px;}
   .actions a{font-size:13px;padding:9px 14px;border-radius:9px;text-decoration:none;font-weight:700;}
   .actions .play{background:var(--sky);color:#041524;}
+  .actions .play.red{background:var(--red);color:#fff;}
   .actions .buy{background:#1e293b;color:#fde047;border:1px solid rgba(251,191,36,.35);}
-  .sectionTitle{font-size:13px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin:34px 0 8px;font-weight:800;}
+  .sectionTitle{font-size:13px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin:32px 0 8px;font-weight:800;}
   footer{text-align:center;color:var(--muted);font-size:12.5px;border-top:1px solid var(--border);padding-top:22px;margin-top:40px;}
   footer a{color:var(--sky);text-decoration:none;}
 </style>
@@ -46,94 +49,99 @@
 <body>
 <div class="wrap">
   <header>
-    <div class="banner">OFFICIAL WINTER SALE 2026 · 50% OFF ALL 4 PACKS (UNTIL JAN 5)</div>
-    <h1>Free Live Demos for <span>CC0 Game Assets</span>, Shaders &amp; SFX</h1>
-    <p class="sub">Test 150 seamless PSX 3D textures, 25 Godot 4 shaders, VHS/CRT horror HUDs, and 200 synthesized game SFX directly in your browser — 100% CC0 1.0 Public Domain, zero attribution required.</p>
+    <div class="banner">20 LIVE RELEASES · GODOT 4 PSX HORROR KIT v2.0 + 13-PACK STUDIO PASS</div>
+    <h1>Elgeheni <span>Game &amp; Digital Asset Studio</span></h1>
+    <p class="sub">Walk through our <strong>Godot 4 PSX Horror Starter Kit v2.0</strong> live in your browser, inspect <strong>600 RPG Icons &amp; 16×16 Dungeon Tiles</strong>, preview <strong>220+ Low-Poly PSX 3D Models</strong>, and play <strong>PUMP 4 — 02:17 AM v2.0</strong>.</p>
     <div class="ctaRow">
-      <a class="btn gold" href="https://itch.io/s/247578/indiedev-4-pack-bundle-textures-ui-sfx-shaders" target="_blank" rel="noopener">Get ALL 4 Packs for $5.99 (Save 66%!)</a>
-      <a class="btn green" href="https://itch.io/s/248129/winter-sale-2026-50-off-psx-ui-sfx-shaders" target="_blank" rel="noopener">Winter Sale 2026 (-50%)</a>
-      <a class="btn ghost" href="https://elgeheni.itch.io/" target="_blank" rel="noopener">Browse Storefront</a>
+      <a class="btn gold" href="https://itch.io/s/247578/all-in-one-13-pack-studio-pass-3d-icons-tiles-shaders" target="_blank" rel="noopener">★ All 13 Packs Studio Pass ($24.99 — Save 62%+)</a>
+      <a class="btn red" href="https://elgeheni.itch.io/psx-horror-starter-kit-godot4" target="_blank" rel="noopener">Godot 4 Kit v2.0 ($14.99 / $9.99 Early Bird)</a>
+      <a class="btn green" href="./demos/pack05/">▶ Live Godot 4 Corridor Demo</a>
+      <a class="btn ghost" href="https://elgeheni.itch.io/" target="_blank" rel="noopener">Itch.io Storefront</a>
     </div>
   </header>
 
-  <div class="sectionTitle">Live Interactive HTML5 Previews (Zero Download Required)</div>
+  <div class="sectionTitle">Flagship Godot 4 Kit &amp; Playable 3D Horror Demo</div>
   <section class="grid">
+    <article class="card goldb">
+      <div>
+        <span class="tag gold">FLAGSHIP v2.0 · $14.99 (10 EARLY-BIRD LICENSES AT $9.99)</span>
+        <h2>Godot 4 PSX Horror Starter Kit v2.0 (+40 Props &amp; Audio)</h2>
+        <p>Turnkey Godot 4.3–4.7 template: Stalker AI (RayCast3D LOS chase), surface-aware footsteps, JSON SaveManager, CRT/VHS shaders, 4 seamless horror loops &amp; 40 baked GLB/FBX props.</p>
+      </div>
+      <div class="actions">
+        <a class="play" href="./demos/pack05/">Walk Corridor Demo →</a>
+        <a class="buy" href="https://elgeheni.itch.io/psx-horror-starter-kit-godot4" target="_blank" rel="noopener">Get Kit ($14.99 / $9.99 Early Bird)</a>
+      </div>
+    </article>
+
     <article class="card hot">
       <div>
-        <span class="tag gold">WINTER SALE $0.99 (REG $1.99)</span>
-        <h2>150 Seamless PSX Retro 3D Textures + Normal Maps</h2>
-        <p>300 tileable 128×128 PNG files (150 PS1 Bayer-dithered diffuse + 150 OpenGL normal maps) across 6 categories. Godot 4, Unity, Unreal &amp; Blender ready. Free 15-texture demo ZIP included!</p>
+        <span class="tag red">FREE BROWSER GAME · CHRISTMAS BLIZZARD + LIVE MIC HORROR</span>
+        <h2>PUMP 4 — 02:17 AM (PSX Psychological Horror)</h2>
+        <p>Play directly in browser with optional live microphone breath discipline ([SPACE] hold breath), snowy highway blizzard, thermal police faxes &amp; 19 Blender 3D models.</p>
       </div>
       <div class="actions">
-        <a class="play" href="./demos/psx-textures/">Try 3×3 Flashlight Demo →</a>
-        <a class="buy" href="https://elgeheni.itch.io/psx-150-seamless-textures" target="_blank" rel="noopener">Get Pack ($0.99)</a>
-      </div>
-    </article>
-
-    <article class="card">
-      <div>
-        <span class="tag sky">FREE 6-SHADER STARTER · PRO $2.99</span>
-        <h2>Godot 4 Retro &amp; 2D Juice Shader Pack (25 .gdshader)</h2>
-        <p>Zero external noise textures! CRT curvature, VHS glitch, PSX dither, Game Boy 4-color, 8-way outline, hit flash, burn dissolve, hologram, water ripple, shockwave &amp; 5 PSX 3D spatial shaders.</p>
-      </div>
-      <div class="actions">
-        <a class="play" href="./demos/godot-shaders/">Launch Shader Playground →</a>
-        <a class="buy" href="https://elgeheni.itch.io/godot4-retro-juice-shaders-pro" target="_blank" rel="noopener">Get 25 Shaders ($2.99)</a>
-      </div>
-    </article>
-
-    <article class="card">
-      <div>
-        <span class="tag sky">FREE LITE · PRO $2.49 (-50%)</span>
-        <h2>PSX / Analog Horror CRT UI Kit &amp; 80 Game SFX</h2>
-        <p>VHS camcorder HUD (640×480 scanlines overlay, REC badge, frame brackets) + PSX CRT Terminal Green theme (60 PNG/SVG UI assets) + 80 peak-normalized horror SFX (WAV + OGG).</p>
-      </div>
-      <div class="actions">
-        <a class="play" href="./demos/psx-horror/">Play Horror Soundboard →</a>
-        <a class="buy" href="https://elgeheni.itch.io/psx-horror-ui-sfx-complete" target="_blank" rel="noopener">Get Full Pack ($2.49)</a>
-      </div>
-    </article>
-
-    <article class="card">
-      <div>
-        <span class="tag sky">FREE LITE · PRO $2.49 (-50%)</span>
-        <h2>IndieDev Universal UI Kit &amp; 120 Game SFX</h2>
-        <p>3 cohesive game UI themes (Dark Sci-Fi, Cozy Warm, Retro Slate — 96 PNG + SVG assets + 24 HUD icons) + 120 crisp synthesized SFX (clicks, coins, level-ups, hits, toggles in WAV + OGG).</p>
-      </div>
-      <div class="actions">
-        <a class="play" href="./demos/ui-sfx/">Try UI + 12-SFX Demo →</a>
-        <a class="buy" href="https://elgeheni.itch.io/indiedev-ui-sfx-complete" target="_blank" rel="noopener">Get Full Pack ($2.49)</a>
+        <a class="play red" href="./demos/pump4/">▶ Play v2.0 in Browser →</a>
+        <a class="buy" href="https://elgeheni.itch.io/pump-4-0217-am-psx-horror" target="_blank" rel="noopener">Itch Page + Source</a>
       </div>
     </article>
   </section>
 
-  <div class="sectionTitle">Free Developer &amp; Freelancer Utilities</div>
+  <div class="sectionTitle">2D Pixel-Art Packs, Modular 3D Kits &amp; Free Web Tools</div>
   <section class="grid">
     <article class="card">
       <div>
-        <span class="tag green">100% FREE OFFLINE TOOL</span>
-        <h2>Freelance Minimum Hourly Rate Calculator</h2>
-        <p>Stop underpricing projects! Factor in effective taxes, non-billable sales/admin time, vacation weeks, and overhead to find the true hourly rate and day rate you must charge.</p>
+        <span class="tag sky">2D AUTO-TILESET · $4.00 REGULAR</span>
+        <h2>Modular 16×16 Dungeon, Crypt &amp; Horror Pixel Auto-Tileset</h2>
+        <p>3 complete biomes (Stone Crypt, Mossy Ruins, Blood Catacomb): 288 core tiles (576+ PNGs in 16×16 &amp; 32×32), 24 animated strips, Tiled .tsx + JSON Atlas &amp; live browser painter.</p>
       </div>
       <div class="actions">
-        <a class="play" href="./tools/freelance-rate-calculator/">Open Free Calculator →</a>
+        <a class="play" href="./demos/pack13/">Paint &amp; Explore Live →</a>
+        <a class="buy" href="https://elgeheni.itch.io/16x16-dungeon-crypt-horror-pixel-tileset" target="_blank" rel="noopener">Get Pack ($4.00)</a>
       </div>
     </article>
 
     <article class="card">
       <div>
-        <span class="tag green">OPEN SOURCE · GODOT 4 ASSETLIB</span>
-        <h2>6 Free CC0 Godot 4 Shaders on GitHub</h2>
-        <p>Clone or download our ready-to-drop Godot 4 addon repo (`addons/indiedev_retro_shaders/`) with CRT curvature, PSX dither, outline, hit flash, burn dissolve &amp; PS1 3D vertex snap.</p>
+        <span class="tag sky">2D ICONS · $4.00 REGULAR</span>
+        <h2>600 Pixel-Art RPG, Survival &amp; Horror Icons (16×16 &amp; 32×32)</h2>
+        <p>1,200 crisp transparent PNGs + 13 Sprite Sheets + Master JSON coordinates across 12 categories with free 60-icon sample pack.</p>
       </div>
       <div class="actions">
-        <a class="play" href="https://github.com/YossefElgeheni/indiedev-retro-shaders-godot4" target="_blank" rel="noopener">View on GitHub →</a>
+        <a class="play" href="./demos/pack12/">Inspect All 600 Icons →</a>
+        <a class="buy" href="https://elgeheni.itch.io/600-pixel-art-rpg-survival-horror-icons" target="_blank" rel="noopener">Get Pack ($4.00)</a>
+      </div>
+    </article>
+
+    <article class="card">
+      <div>
+        <span class="tag gold">PSX 3D PACKS · $4.00–$4.99 REGULAR</span>
+        <h2>Weapons, Clinic, Gas Station, Characters, Forest &amp; Backrooms</h2>
+        <p>Cohesive low-poly PSX 3D kits delivered in baked GLB, FBX &amp; OBJ — included in the $24.99 All-In-One 13-Pack Studio Pass.</p>
+      </div>
+      <div class="actions">
+        <a class="play" href="./demos/pack10/">Characters 360° →</a>
+        <a class="play" href="./demos/pack11/">Forest 360° →</a>
+        <a class="buy" href="https://itch.io/s/247578/all-in-one-13-pack-studio-pass-3d-icons-tiles-shaders" target="_blank" rel="noopener">All 13 Packs ($24.99)</a>
+      </div>
+    </article>
+
+    <article class="card">
+      <div>
+        <span class="tag green">FREE WEB TOOL + 20 FREE 3D MODELS + 25 SHADERS</span>
+        <h2>PSX Texture &amp; Normal Studio + 20 Free 3D Starter + Godot 4 Shaders</h2>
+        <p>Convert photos to seamless PS1 textures &amp; OpenGL normals, download 20 free CC0 3D models, or test 25 retro Godot 4 shaders live.</p>
+      </div>
+      <div class="actions">
+        <a class="play" href="./demos/psx-texture-studio/">Texture Studio →</a>
+        <a class="buy" href="https://elgeheni.itch.io/psx-horror-3d-starter-free" target="_blank" rel="noopener">20 Free 3D ($0+)</a>
+        <a class="buy" href="https://elgeheni.itch.io/godot4-retro-juice-shaders-pro" target="_blank" rel="noopener">25 Shaders ($4.99)</a>
       </div>
     </article>
   </section>
 
   <footer>
-    Built by <a href="https://elgeheni.itch.io/" target="_blank" rel="noopener">elgeheni</a> · All asset packs released under <strong>CC0 1.0 Universal</strong> (commercial &amp; personal use, no attribution required) · <a href="https://github.com/YossefElgeheni/elgeheni-gamedev-hub" target="_blank" rel="noopener">GitHub Repo</a>
+    Built by <a href="https://elgeheni.itch.io/" target="_blank" rel="noopener">Elgeheni Studio</a> · All 3D models, pixel icons, textures, shaders &amp; SFX released under <strong>CC0 1.0 / MIT</strong> (No-AI) · <a href="./vip-offer.html">Owner VIP Upgrade</a>
   </footer>
 </div>
 </body>
